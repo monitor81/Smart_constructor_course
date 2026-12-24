@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Теоретический материал · ПараВайб</title><link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/theory.css">
+  <link rel="stylesheet" href="/static/css/theory-frames.css">
+  <script defer src="/static/js/shared.js"></script><script defer src="/static/js/theory-generate.js"></script>
+  <script defer src="/static/js/theory-layout.js"></script><script defer src="/static/js/theory-editor.js"></script>
+</head><body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 4l11 4.5v13L16 27 5 21.5zM5 8.5l11 5 11-5M16 13.5V27M10 6.5l11 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span><span>ПараВайб</span></a>
+    <nav class="studio-nav"><a href="/researcher">Исследователь</a><details class="settings-menu"><summary>Настройки</summary><div class="popover"><a href="/settings/models">ИИ-модели</a></div></details></nav>
+  </div></header>
+  <main class="home theory-page">
+    <a class="back-link" id="theory-back" href="/">← Карта курса</a>
+    <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> Теоретический материал</div>
+      <h1 id="theory-title">Загрузка…</h1></div>
+      <div class="theory-actions"><span id="theory-save-state" role="status"></span>
+        <button class="btn primary" id="theory-save"><span data-icon="save"></span> Сохранить</button>
+        <button class="btn" id="theory-pdf"><span data-icon="download"></span> Экспорт PDF</button>
+        <details class="row-menu"><summary class="btn icon-btn" aria-label="Действия">⋯</summary>
+          <div class="popover"><button id="theory-regenerate">Создать заново</button><button id="theory-show-draft" hidden>Открыть черновик</button><div id="theory-draft-list"></div></div>
+        </details>
+      </div>
+    </div>
+    <div class="theory-notice" id="theory-notice" role="status" hidden></div>
+    <div class="theory-notice" id="theory-draft-bar" hidden>
+      <span>Предпросмотр нового черновика</span>
+      <button class="btn" id="theory-draft-back">К документу</button>
+      <button class="btn" id="theory-draft-cancel">Отменить</button>
+      <button class="btn primary" id="theory-draft-apply">Применить</button>
+    </div>
+    <section class="theory-paper">
+      <div class="theory-toolbar">
+      <div class="format-tools" id="format-tools" aria-label="Форматирование">
+        <select id="format-block" aria-label="Стиль текста"><option value="p">Обычный текст</option><option value="h2">Заголовок</option><option value="h3">Подзаголовок</option></select>
+        <button class="btn compact" data-command="bold" title="Жирный"><b>Ж</b></button>
+        <button class="btn compact" data-command="italic" title="Курсив"><i>К</i></button>
+        <button class="btn compact" data-command="insertUnorderedList">• Список</button>
+        <button class="btn compact" data-command="insertOrderedList">1. Список</button>
+        <button class="btn compact" id="format-link">Ссылка</button>
+        <button class="btn compact" id="format-table">Таблица</button>
+        <button class="btn compact" id="format-image"><span data-icon="image"></span> Изображение</button>
+        <input type="file" id="theory-image-file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple hidden>
+      </div>
+      <div class="image-tools" id="image-tools" hidden>
+        <label data-image-option data-single-size>Ширина <input id="image-width" type="range" min="10" max="100" step="5"></label>
+        <label data-image-option data-single-size>Положение <select id="image-align"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+        <label data-image-option>Подпись <input id="image-caption"></label><label data-image-option>Альтернативный текст <input id="image-alt"></label>
+        <button class="btn compact" id="image-replace">Заменить</button>
+        <button class="btn compact" id="image-cancel-upload" hidden>Отменить замену</button>
+        <button class="btn compact" id="image-row" data-image-option>В ряд</button>
+        <div class="row-tools" id="row-tools" hidden>
+          <button class="btn compact" id="row-equalize">Выровнять размеры</button>
+          <label data-row-size hidden>Ширина <input id="row-width" type="number" min="80" max="1200" step="1"> px</label>
+          <label data-row-size hidden>Высота <input id="row-height" type="number" min="60" max="1000" step="1"> px</label>
+          <label data-row-size hidden>Размещение <select id="row-fit"><option value="contain">Показать целиком</option><option value="cover">Заполнить рамку</option></select></label>
+        </div>
+        <button class="btn compact danger-btn" id="image-remove">Удалить</button>
+      </div>
+      </div>
+      <article id="theory-content" class="theory-content" contenteditable="true" role="textbox" aria-label="Текст материала" aria-multiline="true" spellcheck="true"></article>
+    </section>
+  </main>
+  <dialog id="theory-confirm"><h2 id="theory-confirm-title"></h2><p id="theory-confirm-text"></p>
+    <div class="dialog-actions"><button class="btn" id="theory-confirm-no">Отмена</button><button class="btn primary" id="theory-confirm-yes"></button></div>
+  </dialog>
+  <dialog id="theory-recovery"><form id="theory-recovery-form">
+    <h2>Восстановить полученный текст</h2><p>Исправьте Markdown и откройте результат локально. Новый запрос к модели не выполняется.</p>
+    <label>Текст ответа<textarea id="theory-recovery-text" rows="12" maxlength="1000000" required></textarea></label>
+    <p class="form-error" id="theory-recovery-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn" id="theory-recovery-close">Отмена</button>
+      <button class="btn primary" id="theory-recovery-submit">Восстановить</button></div>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body></html>

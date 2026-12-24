@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оценивание · ПараВайб</title><link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/assessment.css">
+  <script defer src="/static/js/shared.js"></script><script defer src="/static/js/practice-editor.js"></script><script defer src="/static/js/assessment.js"></script>
+</head><body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 4l11 4.5v13L16 27 5 21.5zM5 8.5l11 5 11-5M16 13.5V27" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span>ПараВайб</a>
+    <nav class="studio-nav"><a href="/researcher">Исследователь</a><details class="settings-menu"><summary>Настройки</summary><div class="popover"><a href="/settings/models">ИИ-модели</a></div></details></nav>
+  </div></header>
+  <main class="home assessment-page">
+    <a class="back-link" href="/">← Карта курса</a>
+    <div class="eyebrow"><span class="eyebrow-line"></span> Материалы преподавателя</div>
+    <h1 id="assessment-title"></h1>
+    <p id="assessment-intro" class="assessment-muted"></p>
+    <label class="scope-label"><span id="scope-label"></span><select id="assessment-scope"></select></label>
+    <div id="assessment-binding" class="assessment-muted"></div>
+    <p id="assessment-status" role="status" aria-live="polite"></p>
+    <div id="assessment-cards"></div>
+    <section id="draft-panel" class="assessment-card draft-panel" hidden>
+      <div class="draft-heading"><div><div class="eyebrow">Редактор материала</div><h2 id="draft-title"></h2></div><button class="btn" id="draft-close" type="button">Закрыть</button></div>
+      <p id="draft-meta" class="assessment-muted"></p>
+      <div class="draft-actions draft-toolbar">
+        <button class="btn primary" id="draft-save" type="button">Сохранить</button>
+        <button class="btn" id="draft-approve" type="button">Утвердить</button>
+        <button class="btn" id="draft-reject" type="button">Отклонить</button>
+        <button class="btn" id="draft-fork" type="button">Редактировать копию</button>
+      </div>
+      <div id="draft-files" class="file-links"></div>
+      <div id="practice-diagnostics"></div>
+      <div id="practice-completion" hidden></div>
+      <div id="practice-editor" hidden></div>
+      <div id="draft-fields"></div>
+      <p id="draft-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body></html>

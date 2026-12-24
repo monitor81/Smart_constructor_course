@@ -1,0 +1,28 @@
+.image-row[data-frame-width] > figure {
+  flex: 0 1 min(var(--frame-width), var(--frame-max));
+  width: min(var(--frame-width), var(--frame-max));
+}
+.image-row[data-frame-width] {
+  justify-content: center;
+  gap: var(--frame-gap);
+}
+.image-row[data-frame-width] .image-frame {
+  width: 100%;
+  aspect-ratio: var(--frame-ratio);
+  overflow: hidden;
+  background: #f3f5fa;
+}
+.image-row[data-frame-width] .image-frame img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  object-fit: var(--frame-fit, contain);
+}
+@media print {
+  .image-row[data-frame-width] > figure {
+    flex-basis: min(var(--frame-width), var(--frame-max), var(--print-frame-max));
+    width: min(var(--frame-width), var(--frame-max), var(--print-frame-max));
+  }
+}

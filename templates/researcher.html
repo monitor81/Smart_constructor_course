@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исследователь · ПараВайб</title><link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/researcher.css">
+  <script defer src="/static/js/shared.js"></script><script defer src="/static/js/researcher.js"></script>
+</head><body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 4l11 4.5v13L16 27 5 21.5zM5 8.5l11 5 11-5M16 13.5V27" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span><span>ПараВайб</span></a>
+    <nav class="studio-nav"><a href="/researcher" aria-current="page">Исследователь</a><details class="settings-menu"><summary>Настройки</summary><div class="popover"><a href="/settings/models">ИИ-модели</a></div></details></nav>
+  </div></header>
+  <main class="home research-page">
+    <a class="back-link" href="/">← Карта курса</a>
+    <div class="eyebrow"><span class="eyebrow-line"></span> Проверка материалов</div>
+    <h1>Исследователь</h1>
+    <section class="research-panel">
+      <h2>Новая проверка</h2>
+      <form id="research-form">
+        <label>Режим<select id="research-mode"><option value="course">Актуальность курса</option><option value="lecture">Достоверность лекции</option></select></label>
+        <div id="course-options">
+          <label>Область проверки<select id="research-scope"><option value="all">Весь курс</option><option value="selected">Выбранные темы</option></select></label>
+          <fieldset id="topic-options" hidden><legend>Темы курса</legend><div id="topic-list"></div></fieldset>
+          <label>Период поиска, дней<input id="research-days" type="number" min="1" max="3650" value="30" required></label>
+        </div>
+        <div id="lecture-options" hidden>
+          <label>Лекция<select id="research-lecture"><option value="">Выберите лекцию</option></select></label>
+          <p class="research-hint" id="lecture-hint"></p>
+        </div>
+        <label>Модель ИИ<select id="research-model" required><option value="">Выберите подключение</option></select></label>
+        <p class="research-hint" id="model-hint"></p>
+        <label>Лимит токенов на проверку<input id="research-budget" type="number" min="1" max="100000000" step="1" value="120000" required></label>
+        <p class="research-hint">Учитываются вход, ответ и неуточнённые резервы всех запросов.</p>
+        <button class="btn primary" id="research-start" disabled>Запустить проверку</button>
+        <p id="research-message" role="status"></p>
+      </form>
+    </section>
+    <section class="research-panel">
+      <h2>Предыдущие проверки</h2>
+      <div id="research-history"></div>
+    </section>
+    <section class="research-panel" id="research-report" hidden aria-label="Отчёт проверки"></section>
+  </main>
+  <dialog id="research-review">
+    <h2>Согласование правки</h2>
+    <div id="review-content"></div>
+    <p id="review-error" role="alert"></p>
+    <div class="dialog-actions"><button class="btn" type="button" id="review-close">Закрыть</button><button class="btn primary" type="button" id="review-confirm">Подтвердить</button></div>
+  </dialog>
+</body></html>

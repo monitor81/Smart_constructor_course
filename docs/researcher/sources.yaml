@@ -1,0 +1,86 @@
+# Конфигурация допустимых и запрещённых источников для навыка Исследователя (ПараВайб)
+# Правило приоритета: секция `denied` ВСЕГДА имеет приоритет над `allowed`.
+# В `denied` можно указывать:
+#   - `domain`       — домен (и все его поддомены)
+#   - `url`          — конкретная страница / URL
+#   - `organization` — название организации (а также псевдонимы в `aliases`), на которую не стоит ссылаться
+#
+# Примечание по путям: часть ссылок карты курса (например, education.yandex.ru/handbook/...
+# и developers.sber.ru/help/gigachat-api/...) может требовать сверки и добавления
+# в `allowed` после проверки правил доступа.
+
+meta:
+  version: "1.2"
+  updated_at: "2026-12-23"
+  policy: "deny_overrides_allow"
+
+allowed:
+  # Российские технологии и учебные материалы
+  - domain: "yandex.ru"
+    paths: ["/support/", "/cloud/docs/", "/education/", "/practicum/"]
+    category: "russian_tech"
+    reason: "Официальная документация и учебные материалы Яндекса"
+    decided_at: "2026-12-23"
+
+  - domain: "education.yandex.ru"
+    paths: ["/handbook/"]
+    category: "russian_tech"
+    reason: "Учебные материалы Яндекса (требует сверки с актуальной картой курса)"
+    decided_at: "2026-12-23"
+
+  - domain: "developers.sber.ru"
+    paths: ["/docs/", "/portal/", "/help/gigachat-api/"]
+    category: "russian_tech"
+    reason: "Официальная документация и материалы Сбера (в т.ч. GigaChat)"
+    decided_at: "2026-12-23"
+
+  - domain: "cyberleninka.ru"
+    category: "scientific_ru"
+    reason: "Поиск и проверка российских научных публикаций при доступности текста"
+    decided_at: "2026-12-23"
+
+  - domain: "elibrary.ru"
+    category: "scientific_ru"
+    reason: "Поиск российских научных публикаций (если содержание доступно)"
+    decided_at: "2026-12-23"
+
+  # Библиографические метаданные и зарубежная документация
+  - domain: "api.crossref.org"
+    category: "metadata"
+    reason: "Сверка DOI и библиографических метаданных"
+    decided_at: "2026-12-23"
+
+  - domain: "csrc.nist.gov"
+    paths: ["/glossary/", "/pubs/"]
+    category: "standards"
+    reason: "Официальный глоссарий и публикации NIST"
+    decided_at: "2026-12-23"
+
+  - domain: "arxiv.org"
+    category: "preprints"
+    reason: "Научные препринты (обязательно указывать статус препринта)"
+    decided_at: "2026-12-23"
+
+denied:
+  # Рабочие исключения (различайте подтверждённое ограничение доступа и редакционное решение)
+  # Пример редакционного решения по организации (в рабочих записях проверяется авторство/издатель/владелец):
+  # - organization: "Название организации"
+  #   aliases: ["Алиас 1", "Алиас 2"]
+  #   exclusion_type: "editorial" # access_restriction | editorial
+  #   reason: "Редакционное решение методиста"
+  #   decided_at: "2026-12-23"
+
+# Тестовые / учебные примеры исключений (не использовать как рабочие правила без проверки):
+# - domain: "example-blocked-blog.com"
+#   exclusion_type: "editorial"
+#   reason: "Учебный пример: неофициальный агрегатор без первичных источников"
+#   decided_at: "2026-12-23"
+# - url: "https://example.com/outdated-article"
+#   exclusion_type: "editorial"
+#   reason: "Учебный пример: устаревшие сведения"
+#   decided_at: "2026-12-23"
+# - organization: "Пример организации"
+#   aliases: ["Example Org", "ООО «Пример»"]
+#   exclusion_type: "editorial"
+#   reason: "Учебный пример исключения по организации"
+#   decided_at: "2026-12-23"

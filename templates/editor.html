@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Презентация · ПараВайб</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/editor.css">
+  <script defer src="/static/js/shared.js"></script><script defer src="/static/js/editor.js"></script>
+  <script defer src="/static/js/codex-editor.js"></script>
+</head>
+<body class="workspace">
+  <header class="workspace-bar">
+    <a class="btn icon-btn" id="back-link" href="/" title="К карте курса" aria-label="К карте курса" data-icon="back"></a>
+    <div class="workspace-title"><span id="mode-label"></span><h1 id="deck-title">Загрузка…</h1></div>
+    <div class="workspace-actions" id="view-actions" hidden>
+      <a class="btn" id="edit-link"><span data-icon="edit"></span> Редактировать</a>
+      <button class="btn icon-btn" id="full-btn" title="На весь экран" aria-label="На весь экран" data-icon="full"></button>
+      <a class="btn icon-btn" id="download-link" title="Скачать" aria-label="Скачать" data-icon="download"></a>
+    </div>
+    <div class="workspace-actions" id="edit-actions" hidden>
+      <span class="save-state" id="save-state">Сохранено</span>
+      <button class="btn icon-btn" id="undo" title="Отменить" aria-label="Отменить" data-icon="undo"></button>
+      <button class="btn primary" id="save"><span data-icon="save"></span> Сохранить</button>
+    </div>
+  </header>
+  <div class="editor-tools" id="editor-tools" hidden>
+    <button class="btn compact" id="toggle-thumbs" title="Лента слайдов" data-icon="panel"></button>
+    <span class="tool-divider"></span>
+    <button class="btn compact" id="add-text"><span data-icon="text"></span> Текст</button>
+    <button class="btn compact" id="add-image"><span data-icon="image"></span> Добавить изображение</button>
+    <span class="tool-divider"></span>
+    <button class="btn compact" id="add-slide"><span data-icon="plus"></span> Слайд</button>
+    <button class="btn compact" id="duplicate-slide" title="Дублировать слайд" aria-label="Дублировать слайд" data-icon="copy"></button>
+    <button class="btn compact" id="delete-slide" title="Удалить слайд" aria-label="Удалить слайд" data-icon="trash"></button>
+    <button class="btn compact" id="toggle-props" title="Свойства объекта">Свойства</button>
+    <span class="tool-divider"></span>
+    <button class="btn compact" id="codex-open">Изменить с Codex <span id="codex-indicator" hidden>●</span></button>
+    <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple hidden>
+  </div>
+  <div class="codex-preview-bar" id="codex-preview-bar" hidden>
+    <strong>Черновик Codex</strong><span id="codex-preview-message"></span>
+    <button class="btn compact" id="codex-return">К редактору</button>
+    <button class="btn compact" id="codex-cancel">Отменить</button>
+    <button class="btn primary compact" id="codex-apply">Применить</button>
+  </div>
+  <main class="work-area" id="work-area">
+    <aside class="thumb-panel" id="thumb-panel" hidden><div class="panel-heading">Слайды</div><div id="thumbs"></div></aside>
+    <div class="canvas-area" id="canvas-area">
+      <div class="stage"><iframe id="deck-frame" title="Презентация" sandbox="allow-scripts"></iframe></div>
+      <nav class="slide-nav" aria-label="Навигация по слайдам">
+        <button class="btn icon-btn" id="prev" title="Назад" aria-label="Назад" data-icon="back"></button>
+        <select id="slide-select" aria-label="Перейти к слайду"></select>
+        <button class="btn icon-btn" id="next" title="Далее" aria-label="Далее" data-icon="next"></button>
+      </nav>
+    </div>
+    <aside class="properties" id="properties" hidden>
+      <div class="panel-heading">Свойства</div>
+      <p class="prop-empty" id="prop-empty">Выберите объект на слайде. Двойной щелчок открывает редактирование текста.</p>
+      <div id="prop-fields" hidden>
+        <div class="prop-grid">
+          <label>X <input type="number" id="prop-x"></label><label>Y <input type="number" id="prop-y"></label>
+          <label>Ширина <input type="number" min="16" id="prop-width"></label><label>Высота <input type="number" min="16" id="prop-height"></label>
+        </div>
+        <div id="text-fields">
+          <label id="svg-text-field" hidden>Подпись на схеме <input type="text" id="svg-text" maxlength="2000"></label>
+          <label>Размер шрифта <input type="number" min="8" max="200" id="prop-font"></label>
+          <label>Цвет <input type="color" id="prop-color"></label>
+          <label>Начертание <select id="prop-weight"><option value="400">Обычное</option><option value="600">Полужирное</option><option value="700">Жирное</option></select></label>
+          <label>Выравнивание <select id="prop-align"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+        </div>
+        <label>Прозрачность <input type="range" min="0" max="1" step=".05" id="prop-opacity"></label>
+        <label>Поворот <input type="number" id="prop-rotate"></label>
+        <label>Слой <select id="prop-layer"><option value="0">Обычный</option><option value="10">Передний</option><option value="-1">Задний</option></select></label>
+        <button class="btn compact" id="center-object">По центру</button>
+        <button class="btn compact" id="replace-image" hidden>Заменить изображение</button>
+        <button class="btn compact" id="duplicate-object">Дублировать объект</button>
+        <button class="btn compact" id="delete-object">Удалить объект</button>
+      </div>
+    </aside>
+  </main>
+  <dialog id="leave-dialog"><form method="dialog"><h2>Есть несохранённые изменения</h2><p>Сохранить изменения перед выходом?</p><div class="dialog-actions"><button class="btn" value="cancel">Отмена</button><button class="btn" value="discard">Выйти</button><button class="btn primary" value="save">Сохранить</button></div></form></dialog>
+  <dialog id="codex-dialog">
+    <div class="codex-dialog-heading"><h2>Изменить с Codex</h2><button class="btn icon-btn" id="codex-close" aria-label="Закрыть">×</button></div>
+    <p id="codex-context"></p>
+    <label for="codex-prompt">Что изменить?</label>
+    <textarea id="codex-prompt" rows="8" maxlength="16000" placeholder="Опишите изменения для презентации"></textarea>
+    <p id="codex-status" role="status" aria-live="polite"></p>
+    <div id="codex-drafts" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn" id="codex-open-draft" hidden>Открыть черновик</button>
+      <button class="btn primary" id="codex-send">Отправить в Codex</button>
+    </div>
+  </dialog>
+  <dialog id="codex-save-dialog">
+    <h2>Есть несохранённые изменения</h2><p>Сохраните ручные правки перед продолжением.</p>
+    <div class="dialog-actions"><button class="btn" id="codex-back-edit">Вернуться к редактированию</button>
+    <button class="btn primary" id="codex-save-send">Сохранить и отправить</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

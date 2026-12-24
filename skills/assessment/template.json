@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "status": "pending",
+    "model": "example-model",
+    "usage": {
+      "prompt_tokens": null,
+      "completion_tokens": null
+    }
+  },
+  "questions": {
+    "items": [
+      {
+        "id": "example-id",
+        "prompt": "Формулировка",
+        "block": "Смысловой блок",
+        "source_ref": "Опорный фрагмент",
+        "answer_guidance": "Ориентиры ответа"
+      }
+    ]
+  },
+  "test": {
+    "h5p": [
+      {
+        "id": "example-id",
+        "point_id": "ID точки",
+        "purpose": "Назначение",
+        "lecture": "Лекция",
+        "block": "Смысловая привязка",
+        "type": "single_choice",
+        "prompt": "Формулировка",
+        "options": [
+          "Текст"
+        ],
+        "correct_index": 0,
+        "explanation": "Объяснение",
+        "source_ref": "Опорный фрагмент",
+        "pairs": [
+          {
+            "left": "Первый элемент",
+            "right": "Соответствие"
+          }
+        ],
+        "retry": true,
+        "placement": "Место показа",
+        "slide_id": "Слайд",
+        "timecode": null
+      }
+    ],
+    "final": [
+      {
+        "id": "example-id",
+        "purpose": "Назначение",
+        "prompt": "Формулировка",
+        "options": [
+          "Текст"
+        ],
+        "correct_index": 0,
+        "explanation": "Объяснение",
+        "source_ref": "Опорный фрагмент"
+      }
+    ]
+  },
+  "basic": {
+    "title": "Название",
+    "goal": "Цель",
+    "context": "Ситуация",
+    "steps": [
+      "Текст"
+    ],
+    "submission": "Результат и порядок сдачи",
+    "tool_guidance": "Работа с ИИ и резервный вариант",
+    "variants": [
+      {
+        "name": "Название",
+        "rules": [
+          "Текст"
+        ],
+        "cases": [
+          {
+            "id": "Номер",
+            "request": "Обращение",
+            "found_item": "Описание найденного предмета"
+          }
+        ],
+        "ai_responses": [
+          {
+            "case_id": "Номер заявки",
+            "text": "Учебный ответ ИИ"
+          }
+        ],
+        "new_cases": [
+          {
+            "id": "Номер",
+            "request": "Обращение",
+            "found_item": "Описание найденного предмета"
+          }
+        ],
+        "materials": [
+          {
+            "title": "Название",
+            "format": "txt",
+            "content": "Содержимое файла"
+          }
+        ]
+      }
+    ],
+    "submission_fields": [
+      "Текст"
+    ],
+    "rubric": [
+      {
+        "criterion": "Критерий",
+        "max_points": 0,
+        "description": "Дескриптор",
+        "indicator": "Индикатор"
+      }
+    ],
+    "example": "Пример на другом наборе",
+    "control_question": "Индивидуальный контрольный вопрос",
+    "teacher_keys": [
+      {
+        "variant": "Вариант",
+        "answers": [
+          {
+            "case_id": "Номер заявки",
+            "decision": "Решение",
+            "reason": "Обоснование"
+          }
+        ],
+        "solution": "Эталонное решение"
+      }
+    ],
+    "assumptions": [
+      "Текст"
+    ]
+  },
+  "advanced": {
+    "title": "Название",
+    "goal": "Цель",
+    "context": "Ситуация",
+    "steps": [
+      "Текст"
+    ],
+    "submission": "Результат и порядок сдачи",
+    "tool_guidance": "Работа с ИИ и резервный вариант",
+    "variants": [
+      {
+        "name": "Название",
+        "rules": [
+          "Текст"
+        ],
+        "cases": [
+          {
+            "id": "Номер",
+            "request": "Обращение",
+            "found_item": "Описание найденного предмета"
+          }
+        ],
+        "ai_responses": [
+          {
+            "case_id": "Номер заявки",
+            "text": "Учебный ответ ИИ"
+          }
+        ],
+        "new_cases": [
+          {
+            "id": "Номер",
+            "request": "Обращение",
+            "found_item": "Описание найденного предмета"
+          }
+        ],
+        "materials": [
+          {
+            "title": "Название",
+            "format": "txt",
+            "content": "Содержимое файла"
+          }
+        ]
+      }
+    ],
+    "submission_fields": [
+      "Текст"
+    ],
+    "rubric": [
+      {
+        "criterion": "Критерий",
+        "max_points": 0,
+        "description": "Дескриптор",
+        "indicator": "Индикатор"
+      }
+    ],
+    "example": "Пример на другом наборе",
+    "control_question": "Индивидуальный контрольный вопрос",
+    "teacher_keys": [
+      {
+        "variant": "Вариант",
+        "answers": [
+          {
+            "case_id": "Номер заявки",
+            "decision": "Решение",
+            "reason": "Обоснование"
+          }
+        ],
+        "solution": "Эталонное решение"
+      }
+    ],
+    "assumptions": [
+      "Текст"
+    ]
+  }
+}

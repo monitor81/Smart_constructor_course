@@ -1,0 +1,18 @@
+# Поддерживаемые профили. Добавляйте профиль только после проверки токенизатора
+# и ограничения max_tokens у конкретного провайдера.
+version: "1"
+profiles:
+  - base: "https://api.openai.com/v1"
+    model_pattern: "gpt-4o(?:-mini)?(?:-\\d{4}-\\d{2}-\\d{2})?"
+    input_bound: "utf8_bytes"
+    overhead: 1024
+    output_parameter: "max_tokens"
+    reason: "Байтовая токенизация GPT-4o; ограничение Chat Completions max_tokens"
+    reference: "https://platform.openai.com/docs/api-reference/chat/create"
+  - base: "https://api.openai.com/v1"
+    model_pattern: "gpt-4\\.1(?:-mini|-nano)?(?:-\\d{4}-\\d{2}-\\d{2})?"
+    input_bound: "utf8_bytes"
+    overhead: 1024
+    output_parameter: "max_tokens"
+    reason: "Байтовая токенизация GPT-4.1; ограничение Chat Completions max_tokens"
+    reference: "https://platform.openai.com/docs/api-reference/chat/create"

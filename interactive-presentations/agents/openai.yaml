@@ -1,0 +1,4 @@
+interface:
+  display_name: "Интерактивные HTML-презентации"
+  short_description: "Автономные HTML-презентации для преподавателей"
+  default_prompt: "Используй $interactive-presentations, чтобы создать интерактивную HTML-презентацию для моего занятия."

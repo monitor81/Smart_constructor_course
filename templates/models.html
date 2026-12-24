@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ИИ-модели · ПараВайб</title><link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/theory.css">
+  <script defer src="/static/js/shared.js"></script><script defer src="/static/js/models.js"></script>
+</head><body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 4l11 4.5v13L16 27 5 21.5zM5 8.5l11 5 11-5M16 13.5V27M10 6.5l11 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span><span>ПараВайб</span></a>
+    <nav class="studio-nav"><a href="/researcher">Исследователь</a><details class="settings-menu"><summary>Настройки</summary><div class="popover"><a href="/settings/models">ИИ-модели</a></div></details></nav>
+  </div></header>
+  <main class="home settings-page">
+    <a class="back-link" href="/">← Карта курса</a>
+    <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> Настройки</div>
+      <h1>ИИ-модели</h1><p>Подключения к ИИ-провайдерам и расход токенов в студии.</p></div>
+      <button class="btn primary" id="model-add"><span data-icon="plus"></span> Добавить</button>
+    </div>
+    <section class="course-sheet">
+      <table class="model-table"><thead><tr><th>Подключение</th><th>Модель ИИ</th><th>Входные токены</th><th>Выходные токены</th><th>Статус</th><th></th></tr></thead>
+      <tbody id="model-rows"></tbody></table>
+      <p class="empty-state" id="models-empty" hidden>Подключений пока нет. Нажмите «Добавить».</p>
+    </section>
+  </main>
+  <dialog id="model-dialog"><form id="model-form">
+    <h2 id="model-dialog-title">Добавить подключение</h2>
+    <label>Название подключения<input id="model-label" maxlength="250" placeholder="Необязательно"></label>
+    <label>Тип подключения<select id="model-type"><option value="openai">OpenAI-совместимый API</option><option value="gigachat_oauth">GigaChat (OAuth)</option></select></label>
+    <div id="model-base-field"><label>Адрес API<input id="model-base" type="url" required placeholder="https://provider.example/v1"></label>
+    <p class="field-hint">Протокол OpenAI Chat Completions, HTTPS. Проверка использует список моделей.</p></div>
+    <label><span id="model-key-label">API-ключ</span><input id="model-key" type="password" autocomplete="new-password" placeholder="Введите ключ"></label>
+    <p class="field-hint" id="key-hint"></p>
+    <div id="model-scope-field" hidden><label>Категория доступа<select id="model-scope">
+      <option value="GIGACHAT_API_PERS">Физическое лицо · GIGACHAT_API_PERS</option>
+      <option value="GIGACHAT_API_B2B">ИП или юрлицо, предоплата · GIGACHAT_API_B2B</option>
+      <option value="GIGACHAT_API_CORP">ИП или юрлицо, постоплата · GIGACHAT_API_CORP</option>
+    </select></label><p class="field-hint">Выберите категорию проекта в кабинете GigaChat.</p></div>
+    <label>Модель ИИ<input id="model-name" required maxlength="200" placeholder="Точный идентификатор модели"></label>
+    <p class="form-error" id="model-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn" id="model-close">Отмена</button><button class="btn primary" id="model-save">Сохранить и проверить</button></div>
+  </form></dialog>
+  <dialog id="model-delete-dialog"><form id="model-delete-form"><h2>Удалить подключение?</h2>
+    <p id="model-delete-label"></p><p>Созданные материалы останутся доступны.</p>
+    <div class="dialog-actions"><button type="button" class="btn" id="model-delete-cancel">Отмена</button><button class="btn danger-btn">Удалить</button></div>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body></html>

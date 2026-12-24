@@ -1,0 +1,65 @@
+.assessment-page{max-width:1080px}
+.assessment-muted{color:var(--muted);line-height:1.55}
+.assessment-page .back-link{display:inline-block;margin-bottom:22px;color:var(--accent);font-weight:600}
+.assessment-page label{display:block;font-weight:600;color:#3b4056}
+.assessment-page input:not([type=checkbox]),.assessment-page select,.assessment-page textarea{display:block;width:100%;border:1px solid #dce0eb;border-radius:8px;background:#fff;color:var(--ink);padding:9px 11px;margin-top:6px}
+.assessment-page textarea{resize:vertical;min-height:90px;line-height:1.45}
+.assessment-page .scope-label{max-width:680px;margin:22px 0 8px}
+.assessment-card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px 24px;margin-top:16px;box-shadow:0 2px 6px #22264306}
+.card-heading,.draft-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card-heading h2,.draft-heading h2{font-size:20px;letter-spacing:-.4px}
+.card-heading .primary,.draft-heading>.btn{margin-left:auto}
+.assessment-badge{border-radius:20px;background:#f0f1f8;color:#60667d;padding:5px 9px;font-size:12px}
+.creation-form{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.creation-form label+label{margin-top:14px}
+.context-summary{margin:14px 0;background:#f6f7fc;border-radius:8px;padding:12px 14px;line-height:1.5;color:#535970}
+.assessment-warning{color:#87540b;font-size:13px;font-weight:500}
+.assessment-error,#draft-status.assessment-error{color:#a52d3a}
+#assessment-status,#draft-status,.form-message{margin-top:10px;line-height:1.45}
+.draft-actions,.file-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.draft-history{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.draft-history h3{font-size:14px;color:var(--muted)}
+.history-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #f0f1f6}
+.draft-panel{scroll-margin-top:12px}
+.draft-panel>.assessment-muted{margin-top:8px}
+.field-group{display:grid;gap:12px}
+.draft-panel #draft-fields{margin-top:18px}
+.list-group{border:1px solid var(--line);border-radius:9px;min-width:0;padding:12px}
+.list-group legend{font-weight:700;color:#353954;padding:0 5px}
+.list-item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:5px 0;background:#fafbff}
+.list-item>summary{cursor:pointer;font-weight:600;color:#41468a}
+.list-item>.field-group{margin:12px 0}
+.list-item .btn{margin-top:8px}
+.assessment-page label small{display:block;margin-top:5px}
+@media(max-width:700px){.assessment-card{padding:14px}.topbar{height:auto;min-height:64px}.top-inner{gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.studio-nav{gap:10px;flex-wrap:wrap}.card-heading .primary{margin-left:0}}
+.draft-toolbar{position:sticky;top:0;z-index:3;background:white;padding:9px 0;border-bottom:1px solid var(--line)}
+.practice-summary{margin:14px 0;padding:14px;background:#f6f7fc;border-radius:10px;line-height:1.45}
+.practice-summary p{margin:5px 0}
+.practice-save-state{color:var(--muted);font-size:13px}
+.practice-issues{display:grid;gap:5px;margin-top:6px}
+.practice-issue-link{border:0;background:transparent;color:#80520d;text-align:left;cursor:pointer;padding:4px 0;text-decoration:underline}
+.practice-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:14px 0}
+.practice-tab{border:0;background:transparent;color:#525873;cursor:pointer;padding:10px 12px;font-weight:600}
+.practice-tab[aria-selected=true]{color:var(--accent);border-bottom:3px solid var(--accent)}
+.practice-pane{display:grid;gap:12px;min-width:0;padding:4px 0 16px}
+.practice-pane h3,.practice-pane h4{margin:8px 0 0}
+.practice-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px}
+.practice-table th,.practice-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.practice-table th{background:#f6f7fc}
+.practice-table input,.practice-table textarea{min-width:0;width:100%;box-sizing:border-box}
+.practice-table textarea{min-height:70px}
+.practice-case{border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px;background:#fafbff}
+.practice-list-row{display:flex;align-items:end;gap:8px;margin:6px 0}
+.practice-list-row label{flex:1}
+.practice-pane details,.leave-dialog{border:1px solid var(--line);border-radius:8px;padding:10px}
+.practice-pane summary{cursor:pointer;font-weight:600;color:#41468a}
+.practice-pane details>label,.practice-pane details>fieldset{margin-top:10px}
+.leave-dialog{max-width:480px;color:var(--ink);background:white}
+.leave-dialog::backdrop{background:#22264366}
+#practice-completion:not([hidden]){border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;display:grid;gap:8px}
+.rule-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rule-review textarea{width:100%;box-sizing:border-box;min-height:150px}
+.rule-review h4{margin:8px 0}
+#practice-completion .practice-table td p{margin:5px 0}
+@media(max-width:700px){.rule-review{grid-template-columns:1fr}}
+@media(max-width:700px){.practice-table{table-layout:auto;font-size:12px}.practice-table th,.practice-table td{padding:4px}.practice-tab{padding:8px}.draft-toolbar{position:static}}

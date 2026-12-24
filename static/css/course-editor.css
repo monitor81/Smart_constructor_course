@@ -1,0 +1,29 @@
+.course-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.course-edit-actions{display:flex;gap:8px;margin:12px 0}
+#course-edit-status:empty{display:none}
+#course-edit-status{margin:12px 0;color:#287349;line-height:1.5}
+#course-edit-status.error{color:#a52d3a}
+#course-editor{margin-top:20px;max-width:1050px}
+#course-editor label{display:block;font-weight:600;margin:12px 0 5px}
+#course-editor input,#course-editor textarea,#course-editor select{border:1px solid #dce0eb;border-radius:7px;background:#fff;color:var(--ink);padding:9px 11px;max-width:100%}
+#course-editor input:not([type=number]),#course-editor textarea{width:100%}
+#course-editor textarea{display:block;margin:0;line-height:1.5;font-family:inherit;min-height:140px}
+#course-editor input[type=number]{width:110px}
+.map-card{border:1px solid var(--line);border-radius:11px;background:white;margin:10px 0}
+.map-card>summary{cursor:pointer;padding:13px 15px;font-weight:650;overflow-wrap:anywhere}
+.map-topic>summary{background:#f1f2ff;border-radius:10px;color:#373ba0}
+.map-card[open]>summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.map-content{padding:4px 15px 15px}
+.map-section{margin:7px 0;background:#fafbff}
+.map-section>summary{font-weight:550;padding:9px 12px}
+.map-section .map-content{padding:10px 12px 13px}
+.map-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.map-menu{position:relative}
+.map-menu>summary{list-style:none;cursor:pointer}
+.map-menu>summary::-webkit-details-marker{display:none}
+.map-menu[open]>.map-menu-items{position:absolute;z-index:6;top:calc(100% + 4px);left:0;min-width:215px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #23263822;padding:7px;display:grid;gap:5px}
+.map-menu-items .btn{justify-content:flex-start;white-space:normal}
+.map-menu-items select{width:100%}
+.map-danger{color:#a52d3a}
+.map-hint{font-size:12px;color:var(--muted);font-weight:400;line-height:1.5}
+.map-add{margin:10px 0 2px}

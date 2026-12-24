@@ -1,0 +1,45 @@
+# Добавляйте профиль после проверки оценки входа и ограничения ответа.
+# Для truncate_prompt_tokens проверяйте поддержку ограничения полного входа.
+version: "1"
+profiles:
+  - base: "https://api.giga.chat/v1"
+    model_pattern: 'GigaChat-2-Pro'
+    input_bound: "utf8_bytes"
+    input_multiplier: 2
+    overhead: 4096
+    output_parameter: "max_tokens"
+    reason: "Прямой GigaChat API поддерживает max_tokens, вход оценивается по UTF-8 с запасом"
+    reference: "https://developers.sber.ru/help/gigachat-api/prompt-engineering"
+  - base: "https://foundation-models.api.cloud.ru/v1"
+    model_pattern: 'GigaChat/GigaChat-4-(708B-A41|37B-A3)'
+    input_bound: "utf8_bytes"
+    input_multiplier: 2
+    overhead: 4096
+    input_cap_parameter: "truncate_prompt_tokens"
+    output_parameter: "max_tokens"
+    context_limit: 262144
+    reason: "Cloud.ru документирует жёсткую границу входа с учётом шаблона чата"
+    reference: "https://cloud.ru/docs/foundation-models/ug/topics/api-ref__specs"
+  - base: "https://foundation-models.api.cloud.ru/v1"
+    model_pattern: 'GigaChat/GigaChat-3-Pro|ai-sage/GigaChat3(?:\.5-432B-A28B|-10B-A1\.8B)'
+    input_bound: "utf8_bytes"
+    overhead: 1024
+    input_cap_parameter: "truncate_prompt_tokens"
+    output_parameter: "max_tokens"
+    context_limit: 262144
+    reason: "Cloud.ru поддерживает ограничение входа truncate_prompt_tokens и ответа max_tokens для указанных моделей"
+    reference: "https://cloud.ru/docs/foundation-models/ug/topics/guides__gigachat-tokenize"
+  - base: "https://api.openai.com/v1"
+    model_pattern: "gpt-4o(?:-mini)?(?:-\\d{4}-\\d{2}-\\d{2})?"
+    input_bound: "utf8_bytes"
+    overhead: 1024
+    output_parameter: "max_tokens"
+    reason: "Байтовая токенизация GPT-4o; ограничение Chat Completions max_tokens"
+    reference: "https://platform.openai.com/docs/api-reference/chat/create"
+  - base: "https://api.openai.com/v1"
+    model_pattern: "gpt-4\\.1(?:-mini|-nano)?(?:-\\d{4}-\\d{2}-\\d{2})?"
+    input_bound: "utf8_bytes"
+    overhead: 1024
+    output_parameter: "max_tokens"
+    reason: "Байтовая токенизация GPT-4.1; ограничение Chat Completions max_tokens"
+    reference: "https://platform.openai.com/docs/api-reference/chat/create"

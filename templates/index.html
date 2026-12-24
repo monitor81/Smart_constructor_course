@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ПараВайб</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/theory.css">
+  <link rel="stylesheet" href="/static/css/course-editor.css">
+  <script defer src="/static/js/shared.js"></script>
+  <script defer src="/static/js/theory-generate.js"></script>
+  <script defer src="/static/js/home.js"></script>
+  <script defer src="/static/js/course-editor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="ПараВайб">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5 16 4l11 4.5v13L16 27 5 21.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="m5 8.5 11 5 11-5M16 13.5V27M10 6.5l11 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span>
+        <span>ПараВайб</span>
+      </a>
+      <nav class="studio-nav"><a href="/researcher">Исследователь</a><details class="settings-menu"><summary>Настройки</summary><div class="popover"><a href="/settings/models">ИИ-модели</a></div></details></nav>
+    </div>
+  </header>
+  <main class="home">
+    <div class="eyebrow"><span class="eyebrow-line"></span> Карта курса</div>
+    <div class="course-heading">
+      <h1 id="course-title">Загрузка курса…</h1>
+      <button class="btn" id="course-edit" type="button">Редактировать карту курса</button>
+    </div>
+    <div class="course-edit-actions" id="course-edit-actions" hidden>
+      <button class="btn primary" id="course-save" type="button">Сохранить карту</button>
+      <button class="btn" id="course-cancel" type="button">Отмена</button>
+    </div>
+    <p id="course-edit-status" role="status" aria-live="polite"></p>
+    <section id="course-editor" aria-label="Редактор карты курса" hidden></section>
+    <div class="course-meta" id="course-meta"></div>
+    <section class="course-sheet" aria-label="Лекции курса">
+      <div class="sheet-heading"><div><h2>Лекции курса</h2><p>Откройте содержание лекции или создайте презентацию</p></div><span class="sheet-icon" data-icon="layers"></span></div>
+      <div class="course-table-scroll"><table class="course-table">
+        <thead><tr><th>Лекция</th><th>Продолжительность</th><th>Презентация</th><th>Теоретический материал</th><th>Контроль</th><th>Практика</th></tr></thead>
+        <tbody id="lecture-rows"></tbody>
+      </table></div>
+    </section>
+    <div id="home-error" role="alert"></div>
+  </main>
+  <dialog id="action-dialog">
+    <form method="dialog" id="dialog-form">
+      <h2 id="dialog-title"></h2><p id="dialog-text"></p>
+      <label id="wishes-label" hidden>Пожелания к презентации<textarea id="wishes" rows="3" maxlength="2000" placeholder="Например, больше визуальных примеров"></textarea></label>
+      <div class="dialog-actions"><button class="btn" value="cancel">Отмена</button><button class="btn primary" id="dialog-confirm" value="confirm">Подтвердить</button></div>
+    </form>
+  </dialog>
+  <dialog id="theory-generate-dialog">
+    <form id="theory-generate-form">
+      <h2>Создать теоретический материал</h2>
+      <p id="theory-lecture-name"></p>
+      <label>Модель ИИ<select id="theory-model" required></select></label>
+      <p id="theory-no-model" hidden>Подключите модель в <a href="/settings/models">настройках ИИ-моделей</a>.</p>
+      <label>Системный промпт<textarea id="theory-prompt" rows="10" maxlength="16000" required></textarea></label>
+      <p id="theory-generate-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="btn" id="theory-generate-close">Отмена</button><button class="btn primary" id="theory-generate-submit">Создать материал</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
