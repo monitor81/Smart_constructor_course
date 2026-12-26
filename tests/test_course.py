@@ -23,7 +23,10 @@ class CourseTests(unittest.TestCase):
         self.assertEqual(len(course['topics']), 8)
         self.assertEqual(len(course['lectures']), 13)
         self.assertEqual(len({l['id'] for l in course['lectures']}), 13)
-        self.assertEqual([l['minutes'] for l in course['lectures']], [20]*11 + [16]*2)
+        durations = [int(line.split('—')[1].split()[0])
+                     for line in (ROOT / 'docs' / 'Карта_курса.md').read_text(encoding='utf-8').splitlines()
+                     if line.startswith('Продолжительность — ')]
+        self.assertEqual([l['minutes'] for l in course['lectures']], durations)
         for lecture in course['lectures']:
             fields = {s['title']: s['markdown'] for s in lecture['sections']}
             for name in ('Цель лекции', 'Ожидаемые результаты', 'Содержание и объяснения', 'Источники'):

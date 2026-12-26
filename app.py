@@ -23,7 +23,7 @@ from services.runtime import project_id, source_version
 from services.codex_edits import EditJobs, digest
 from services.theory import Theory
 from services import theory_routes
-from services import course_map
+from services import course_map, course_hours
 from services.researcher import Researcher
 from services import research_routes
 from services.assessment import Assessment
@@ -56,6 +56,7 @@ def revision(html):
 
 def course_data():
     course = read_course(COURSE)
+    course['hours'] = course_hours.report(course, COURSE.with_name('course-hours.json'))
     jobs = GENERATOR.status()
     theory = THEORY.summaries()
     bindings = assessment_scopes.catalog(course)['by_lecture']
@@ -136,6 +137,13 @@ class Handler(BaseHTTPRequestHandler):
             if path in ('/', '/view', '/edit'):
                 file = ROOT / 'templates' / ('index.html' if path == '/' else 'editor.html')
                 return self.send(200, file.read_bytes(), 'text/html; charset=utf-8')
+            if path == '/api/course-hours.docx':
+                with MUTATION_LOCK:
+                    course = read_course(COURSE)
+                    hours = course_hours.report(course, COURSE.with_name('course-hours.json'))
+                return self.send(200, course_hours.document(course, hours),
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    {'Content-Disposition': 'attachment; filename="course-program.docx"'})
             if path == '/api/course':
                 return self.json(course_data())
             if path == '/api/course-map':
@@ -260,6 +268,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 <= size <= 16 * 1024 * 1024:
                 return self.json({'error': 'Слишком большой запрос'}, 413)
             raw = self.rfile.read(size)
+            if path == '/api/course-hours':
+                return self.json(course_hours.report(read_course(COURSE), COURSE.with_name('course-hours.json'),
+                                                     json.loads(raw) or {}))
             if assessment_routes.post(self, path, raw, ASSESSMENT):
                 return
             if research_routes.post(self, path, raw, RESEARCHER):

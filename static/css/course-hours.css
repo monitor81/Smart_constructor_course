@@ -1,0 +1,20 @@
+.home{max-width:1550px}
+.home .course-table{min-width:1220px}
+.home .course-table thead th:nth-child(1){width:25%}
+.home .course-table thead th:nth-child(2){width:7%;display:table-cell}
+.home .course-table thead th:nth-child(3){width:17%}
+.home .course-table thead th:nth-child(4),.home .course-table thead th:nth-child(6){width:12%}
+.home .course-table thead th:nth-child(5){width:10%}
+.home .course-table thead th:nth-child(7){width:17%}
+.sheet-heading,.hours-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hours-actions [hidden]{display:none}
+.hours-field,.hour-note,.hour-value{display:block;color:#546078;font-size:13px;margin:4px 0 7px}
+.hour-value{font-weight:600;font-variant-numeric:tabular-nums}
+.hours-work summary{color:var(--accent);cursor:pointer;font-size:13px}
+.hours-work p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin-top:8px}
+.hours-field input,.hours-field textarea{display:block;width:100%;margin-top:4px;border:1px solid #bec8de;border-radius:6px;padding:7px;background:white;color:var(--ink);resize:vertical}
+#hours-status:not(:empty){padding:0 24px 16px;color:#754616}
+#hours-totals{background:#f6f7fc;font-variant-numeric:tabular-nums}
+#hours-totals>*{border-top:2px solid var(--line);padding:17px 10px;font-weight:650}
+#hours-totals th{padding-left:20px;color:var(--accent)}
+#hours-totals small{display:block;margin-top:4px;color:#895316;font-weight:500}

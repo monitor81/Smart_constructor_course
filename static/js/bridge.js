@@ -176,27 +176,44 @@
   });
   window.addEventListener('resize',draw);window.addEventListener('scroll',draw,true);
   function thumbnails(){
-    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-    const thumbs=slides().map((slide,i)=>{
-      const title=slide.dataset.title||slide.querySelector('h1,h2')?.textContent||'Слайд '+(i+1);
-      const words=title.split(/\s+/),lines=[''];
-      for(const word of words){
-        if((lines.at(-1)+' '+word).length>32&&lines.length<3)lines.push(word);
-        else lines[lines.length-1]+=(lines.at(-1)?' ':'')+word;
-      }
-      const graphic=slide.querySelector('.scene svg,svg:not(.icon)');
-      let art='';
-      if(graphic){
-        const clone=graphic.cloneNode(true);
-        clone.setAttribute('x','12');clone.setAttribute('y','65');clone.setAttribute('width','296');clone.setAttribute('height','104');
-        art=new XMLSerializer().serializeToString(clone);
-      }
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">'+
-        '<rect width="320" height="180" fill="#fff"/><rect width="320" height="4" fill="#4c50cc"/>'+
-        lines.map((s,j)=>'<text x="12" y="'+(22+j*14)+'" font-family="Arial,sans-serif" font-weight="bold" font-size="12" fill="#2356a5">'+esc(s)+'</text>').join('')+art+'</svg>';
-      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    // Render a static first step, including slides hidden by the running deck.
+    const style=document.createElement('style');
+    style.textContent=Array.from(document.querySelectorAll('style'),node=>
+      node.textContent.replace(/@font-face\s*\{[^}]*\}/gi,'')).join('\n')+
+      '#deck{position:relative!important;inset:auto!important;transform:none!important;zoom:1!important;'+
+      'font:400 18px/1.35 Arial,sans-serif;color:var(--ink)}*{animation:none!important;transition:none!important}';
+    const xml=new XMLSerializer();
+    const refs=[];
+    const thumbs=slides().map(slide=>{
+      const clone=slide.cloneNode(true);
+      clone.hidden=false;
+      clone.classList.add('is-current');
+      clone.dataset.currentStep='0';
+      clone.querySelectorAll('script,iframe,object,embed').forEach(node=>node.remove());
+      clone.querySelectorAll('[data-from],[data-until]').forEach(node=>{
+        const hidden=Number(node.dataset.from)>0;
+        node.classList.toggle('phase-off',hidden);
+        node.classList.remove('phase-entering');
+        node.setAttribute('aria-hidden',String(hidden));
+        node.toggleAttribute('inert',hidden);
+      });
+      // An SVG used as an img cannot load nested files. The parent resolves
+      // local assets within this render's media directory before display.
+      clone.querySelectorAll('img,image').forEach(node=>{
+        const attr=node.localName==='img'?'src':'href';
+        const ref=node.getAttribute(attr)||node.getAttribute('xlink:href');
+        if(!ref||ref.startsWith('data:'))return;
+        node.removeAttribute('srcset');
+        node.removeAttribute('xlink:href');
+        if(!refs.includes(ref))refs.push(ref);
+        node.setAttribute(attr,'studio-asset:'+refs.indexOf(ref));
+      });
+      const heading=clone.querySelector('h1,h2')?.cloneNode(true);
+      heading?.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
+      const title=heading?.textContent.trim()||slide.dataset.title;
+      return {id:slide.dataset.studioId,title,body:xml.serializeToString(clone)};
     });
-    send('thumbnails',{thumbs});
+    send('thumbnails',{thumbs,refs,style:xml.serializeToString(style),base:document.baseURI});
   }
   async function checkPreview(){
     if(!Array.isArray(window.__studioErrors))return;

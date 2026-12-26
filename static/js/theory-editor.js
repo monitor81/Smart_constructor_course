@@ -108,7 +108,7 @@ async function prepareGenerator(metadata){
 }
 tq('#theory-regenerate').onclick=async()=>{
   tq('#theory-regenerate').closest('details').open=false;
-  await prepareGenerator(savedDoc?.metadata);
+  await prepareGenerator({connection:savedDoc?.metadata?.connection});
 };
 async function showTheoryDraft(key){
   if(dirty){
@@ -137,10 +137,10 @@ tq('#theory-draft-cancel').onclick=async()=>{
   try{await api(theoryEndpoint('cancel'),{id:draftView.id});backToDocument();await refreshTheory(false);toast('Черновик отменён');}
   catch(e){toast(e.message);}
 };
-async function recoverTheory(key){
+async function recoverTheory(key,message=''){
   try{
     const result=await api(theoryEndpoint('raw/'+key)), dialog=tq('#theory-recovery');
-    tq('#theory-recovery-text').value=result.raw;tq('#theory-recovery-error').textContent='';
+    tq('#theory-recovery-text').value=result.raw;tq('#theory-recovery-error').textContent=message;
     tq('#theory-recovery-close').onclick=()=>dialog.close();
     tq('#theory-recovery-form').onsubmit=async e=>{
       e.preventDefault();const button=tq('#theory-recovery-submit');button.disabled=true;
@@ -165,7 +165,7 @@ async function refreshTheory(initial){
     }
     const running=data.drafts.find(d=>d.state==='running');
     const ready=data.drafts.find(d=>d.state==='ready');
-    const failed=data.drafts[0]?.state==='error'?data.drafts[0]:null;
+    const failed=['error','incomplete'].includes(data.drafts[0]?.state)?data.drafts[0]:null;
     const show=tq('#theory-show-draft');show.hidden=!ready;show.onclick=()=>showTheoryDraft(ready.id);
     const list=tq('#theory-draft-list');list.replaceChildren();
     const others=data.drafts.filter(d=>d.state==='ready').slice(1);
@@ -173,11 +173,16 @@ async function refreshTheory(initial){
       const b=document.createElement('button');b.textContent='Черновик '+new Date(draft.created).toLocaleString('ru-RU');
       b.onclick=()=>showTheoryDraft(draft.id);list.append(b);
     }
+    for(const draft of data.drafts.filter(d=>d.state==='incomplete')){
+      const b=document.createElement('button');
+      b.textContent='Неполный черновик '+new Date(draft.created).toLocaleString('ru-RU');
+      b.onclick=()=>recoverTheory(draft.id,draft.message);list.append(b);
+    }
     if(!draftView){
       if(running)notice('Создаётся материал…');
       else if(failed&&(!ready||failed.created>ready.created)){
         const actions=[['Повторить',()=>prepareGenerator(failed.metadata)]];
-        if(failed.recover)actions.unshift(['Восстановить текст',()=>recoverTheory(failed.id)]);
+        if(failed.recover)actions.unshift(['Восстановить текст',()=>recoverTheory(failed.id,failed.message)]);
         notice(failed.message,actions);
       }else if(ready)notice('Новый черновик готов к просмотру.',[['Открыть черновик',()=>showTheoryDraft(ready.id)]]);
       else if(initial||running===undefined)notice('');

@@ -53,7 +53,7 @@ def get(handler, path, theory, lecture_lookup):
         handler.json({'draft': {k: draft[k] for k in ('id', 'html', 'metadata', 'base_revision')}})
     elif action == 'raw' and draft_id:
         draft = theory.draft(draft_id)
-        if draft['lecture'] != lecture_id or draft['state'] != 'error' or not draft['raw']:
+        if draft['lecture'] != lecture_id or draft['state'] not in ('error', 'incomplete') or not draft['raw']:
             raise ValueError('Текст для восстановления недоступен')
         handler.json({'raw': draft['raw']})
     elif not action:
@@ -120,7 +120,7 @@ def post(handler, path, raw, theory, lecture_lookup):
         if action == 'apply':
             handler.json({'document': theory.apply(key)})
         elif action == 'recover':
-            if draft['state'] != 'error':
+            if draft['state'] not in ('error', 'incomplete'):
                 raise ValueError('Восстановление доступно после завершения задания')
             result = theory.recover(key, data.get('raw'))
             handler.json({'state': result['state']})

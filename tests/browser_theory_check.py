@@ -11,13 +11,14 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from PIL import Image
+from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
 import app
 from services import model_api
 from services.codex_edits import copy_deck
 from services.presentation_storage import Storage
 from services.theory import Theory
-from tests.test_theory import MemoryCredentials
+from tests.test_theory import MemoryCredentials, sample_body
 
 
 def image_file():
@@ -47,7 +48,9 @@ def main():
             return 200, {'choices': [{'message': {'content': '# Часть текста'}, 'finish_reason': 'length'}],
                          'usage': {'prompt_tokens': 10, 'completion_tokens': 3}}
         rows = '\n'.join(f'| Понятие {i} | Объяснение {i} |' for i in range(55))
-        text = '# Тестовый материал\n\nТекст лекции на русском языке.\n\n| Понятие | Значение |\n|---|---|\n' + rows
+        context = json.loads(payload['messages'][1]['content'].split('\n',1)[1])
+        text = '# Тестовый материал\n\n## 00:00–01:30. Введение\n\n' + sample_body(context)
+        text += '\n\n| Понятие | Значение |\n|---|---|\n' + rows
         return 200, {'choices': [{'message': {'content': text}, 'finish_reason': 'stop'}],
                      'usage': {'prompt_tokens': 120, 'completion_tokens': 80}}
 
@@ -112,7 +115,7 @@ def main():
                 assert 'fake-secret-for-browser-test' not in json.dumps(app.THEORY.models())
                 page.get_by_role('link', name='Карта курса').click()
                 row = page.locator('tr.lecture-row').filter(has_text='Промпт-инжиниринг и управление контекстом')
-                row.get_by_role('button', name='Создать', exact=True).click()
+                row.locator('[data-action="theory"]').click()
                 page.locator('#theory-prompt').fill('Изменённый системный промпт')
                 page.locator('#theory-generate-submit').click()
                 page.wait_for_url('**/theory?id=2_1&job=*')
@@ -121,6 +124,8 @@ def main():
                 assert post['messages'][0]['content'] == 'Изменённый системный промпт'
                 context = json.loads(post['messages'][1]['content'].split('\n', 1)[1])
                 assert context['Номер'] == '2.1' and 'Связи с другими лекциями' not in context
+                assert '00:00–01:30' not in json.dumps(context, ensure_ascii=False)
+                assert '00:00–01:30' not in page.locator('#theory-content').inner_text()
                 page.locator('#theory-content h1').fill('Отредактированный заголовок')
                 page.locator('#theory-image-file').set_input_files(image_file())
                 page.locator('#image-tools').wait_for()
@@ -132,6 +137,7 @@ def main():
                 page.get_by_text('Сохранено', exact=True).wait_for()
                 page.reload()
                 page.get_by_role('heading', name='Отредактированный заголовок').wait_for()
+                assert '00:00–01:30' not in page.locator('#theory-content').inner_text()
                 assert page.locator('#theory-content figure img').get_attribute('alt') == 'Описание схемы'
                 assert page.locator('#theory-content figure').get_attribute('class') == 'align-right'
                 assert page.locator('#theory-content figure img').evaluate('el => el.style.width') == '45%'
@@ -145,8 +151,11 @@ def main():
                     output.mkdir(parents=True, exist_ok=True)
                     pdf.save_as(output / 'theory-check.pdf')
                 assert Path(pdf.path()).read_bytes().startswith(b'%PDF-')
+                printed = '\n'.join(p.extract_text() for p in PdfReader(pdf.path()).pages)
+                assert 'Введение' in printed and '00:00' not in printed
                 page.locator('.row-menu summary').click()
                 page.locator('#theory-regenerate').click()
+                page.wait_for_function("document.querySelector('#theory-prompt').value.includes('главу учебника')")
                 page.locator('#theory-generate-submit').click()
                 wait_visible('#theory-draft-bar')
                 page.locator('#theory-draft-cancel').click()
@@ -171,7 +180,7 @@ def main():
                     assert 'Отредактированный заголовок' in old['html']
                 page.goto(base + '/')
                 row22 = page.locator('tr.lecture-row').filter(has_text='От чат-ботов к интеллектуальным помощникам')
-                row22.get_by_role('button', name='Создать', exact=True).click()
+                row22.locator('[data-action="theory"]').click()
                 page.locator('#theory-generate-submit').click()
                 page.wait_for_url('**/theory?id=2_2&job=*')
                 wait_visible('#theory-content h1')
@@ -184,7 +193,8 @@ def main():
                 page.get_by_role('button', name='Восстановить текст').wait_for(timeout=20000)
                 count = len(calls)
                 page.get_by_role('button', name='Восстановить текст').click()
-                page.locator('#theory-recovery-text').fill('# Восстановленный материал\n\nПродолжение.')
+                last = json.loads(calls[-1][2]['messages'][1]['content'].split('\n',1)[1])
+                page.locator('#theory-recovery-text').fill('# Восстановленный материал\n\n'+sample_body(last))
                 page.locator('#theory-recovery-submit').click()
                 wait_visible('#theory-draft-bar')
                 page.locator('#theory-draft-apply').click()

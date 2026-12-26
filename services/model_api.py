@@ -154,7 +154,7 @@ def request(base, key, method, endpoint, payload=None):
     return https_request(url, method, url.path + endpoint, headers, data)
 
 
-def cloud_stream_request(base, key, method, endpoint, payload, on_chunk):
+def cloud_stream_request(base, key, method, endpoint, payload, on_chunk, *, on_text=None):
     """Cloud.ru supports SSE with a final usage chunk. One request, no retries."""
     url = urlsplit(normalize_base(base))
     if (url.hostname != 'foundation-models.api.cloud.ru' or (url.port or 443) != 443 or url.path != '/v1'
@@ -163,10 +163,10 @@ def cloud_stream_request(base, key, method, endpoint, payload, on_chunk):
     body = {**payload, 'stream': True, 'stream_options': {'include_usage': True}}
     headers = {'Authorization': 'Bearer ' + key, 'Accept': 'text/event-stream', 'Content-Type': 'application/json'}
     return https_request(url, method, url.path + endpoint, headers, json.dumps(body, ensure_ascii=False).encode('utf-8'),
-                         timeout=600, stream_callback=on_chunk)
+                         timeout=600, stream_callback=on_chunk, on_text=on_text)
 
 
-def read_chat_stream(response, on_chunk):
+def read_chat_stream(response, on_chunk, on_text=None):
     parts, event, usage, finish = [], [], None, None
     size, chunks, characters, done = 0, 0, 0, False
     def consume(lines):
@@ -194,6 +194,8 @@ def read_chat_stream(response, on_chunk):
                 if characters > 500000:
                     raise ProviderError('Ответ модели слишком велик.')
                 parts.append(content)
+                if on_text:
+                    on_text(content)
         chunks += 1
         on_chunk(chunks, characters)
     while not done:
@@ -220,7 +222,7 @@ def read_chat_stream(response, on_chunk):
     return {'choices': [{'finish_reason': finish, 'message': {'content': ''.join(parts)}}], 'usage': usage}
 
 
-def https_request(url, method, path, headers, data=None, timeout=None, stream_callback=None):
+def https_request(url, method, path, headers, data=None, timeout=None, stream_callback=None, on_text=None):
     port = url.port or 443
     context = gigachat_tls_context(url)
     addresses = public_addresses(url.hostname, port)
@@ -235,7 +237,7 @@ def https_request(url, method, path, headers, data=None, timeout=None, stream_ca
             raise ProviderError('Перенаправление API запрещено. Укажите конечный HTTPS-адрес.')
         stage = 'чтения ответа'
         if stream_callback and 200 <= status < 300 and 'text/event-stream' in (response.getheader('Content-Type') or '').lower():
-            return status, read_chat_stream(response, stream_callback)
+            return status, read_chat_stream(response, stream_callback, on_text)
         body = response.read(8 * 1024 * 1024 + 1)
         if len(body) > 8 * 1024 * 1024:
             raise ProviderError('Ответ провайдера слишком велик')

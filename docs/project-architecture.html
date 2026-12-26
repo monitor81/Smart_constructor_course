@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПараВайб — схема проекта</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#19243a;font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1450px;margin:auto;padding:28px}header{margin-bottom:20px}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;margin:4px 0}p{margin:6px 0 12px}
+.eyebrow{font-weight:700;color:#4658ac;letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.canvas,.detail{background:white;border:1px solid #d6deed;border-radius:16px;box-shadow:0 6px 24px #2436650b}
+.canvas{padding:10px;overflow:auto}.detail{padding:20px;position:sticky;top:14px}.detail h2{margin:5px 0 10px;font-size:23px}
+.detail h3{font-size:14px;color:#4658ac;margin:16px 0 5px}.detail ul{padding-left:20px;margin:5px 0}.detail code{overflow-wrap:anywhere}
+svg{display:block;width:100%;min-width:660px;height:auto}
+.zone{fill:#f4f6fb;stroke:#dbe2ef;stroke-width:1.5}.edge{fill:none;stroke:#8796b7;stroke-width:2.2;marker-end:url(#arrow)}
+.bus{fill:none;stroke:#8796b7;stroke-width:2.2}.zone-title{font-size:16px;font-weight:700;fill:#52617d}
+.node{cursor:pointer;outline:none}.node rect{stroke-width:1.8;transition:stroke .12s,filter .12s}
+.node text{pointer-events:none;fill:#18243b}.node .label{font-size:19px;font-weight:700}.node .sub{font-size:14px;fill:#465571}
+.node.ui rect{fill:#e2e8ff;stroke:#8293e5}.node.api rect{fill:#dcecff;stroke:#6f9fd5}
+.node.service rect{fill:#e0f3ef;stroke:#70b5a7}.node.data rect{fill:#fff0d6;stroke:#d2a65c}
+.node.external rect{fill:#f2e7ff;stroke:#ac86d5}.node:hover rect,.node:focus rect,.node.active rect{stroke:#3149b3;stroke-width:3.5;filter:drop-shadow(0 2px 3px #344c9229)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;color:#52617d;padding:8px 10px 12px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+a{color:#324bb7}footer{margin-top:16px;color:#52617d;font-size:14px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.detail{position:static}}@media(max-width:600px){main{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">Архитектура локальной студии</div><h1>ПараВайб</h1>
+<p>Путь от действий преподавателя до сервисов, данных и внешних подключений. Выберите блок для подробностей.</p></header>
+<div class="layout">
+<section class="canvas" aria-label="Интерактивная схема архитектуры">
+<svg viewBox="0 0 1120 756" xmlns="http://www.w3.org/2000/svg" aria-label="Слои приложения">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8796b7"/></marker></defs>
+<path class="edge" d="M560 89 V122"/>
+<path class="edge" d="M560 187 V223"/>
+<path class="edge" d="M560 552 V584"/>
+<path class="bus" d="M560 584 H185 M560 584 H935"/>
+<path class="edge" d="M185 584 V615 M560 584 V615 M935 584 V615"/>
+<g class="node ui active" data-id="ui" tabindex="0" role="button" aria-label="Интерфейс преподавателя">
+<rect x="310" y="18" width="500" height="71" rx="13"/><text class="label" x="560" y="47" text-anchor="middle">Браузер преподавателя</text><text class="sub" x="560" y="70" text-anchor="middle">Карта курса · редакторы · Исследователь · настройки</text></g>
+<g class="node api" data-id="api" tabindex="0" role="button" aria-label="Локальный HTTP API">
+<rect x="350" y="122" width="420" height="65" rx="13"/><text class="label" x="560" y="149" text-anchor="middle">Локальный HTTP API</text><text class="sub" x="560" y="171" text-anchor="middle">app.py · 127.0.0.1:8787</text></g>
+<rect class="zone" x="14" y="223" width="1092" height="329" rx="17"/>
+<text class="zone-title" x="34" y="248">Серверные модули</text>
+<g class="node service" data-id="course" tabindex="0" role="button" aria-label="Карта курса">
+<rect x="32" y="263" width="254" height="120" rx="12"/><text class="label" x="48" y="293">Карта курса</text><text class="sub" x="48" y="320">Чтение Markdown</text><text class="sub" x="48" y="342">Редактирование и архив</text><text class="sub" x="48" y="364">ID лекций</text></g>
+<g class="node service" data-id="slides" tabindex="0" role="button" aria-label="Презентации">
+<rect x="300" y="263" width="254" height="120" rx="12"/><text class="label" x="316" y="293">Презентации</text><text class="sub" x="316" y="320">Генерация HTML</text><text class="sub" x="316" y="342">Просмотр и экспорт</text><text class="sub" x="316" y="364">Хранение и корзина</text></g>
+<g class="node service" data-id="edit" tabindex="0" role="button" aria-label="Редактор слайдов">
+<rect x="568" y="263" width="254" height="120" rx="12"/><text class="label" x="584" y="293">Редактор слайдов</text><text class="sub" x="584" y="320">HTML, SVG, изображения</text><text class="sub" x="584" y="342">Правки с Codex</text><text class="sub" x="584" y="364">Предпросмотр черновика</text></g>
+<g class="node service" data-id="theory" tabindex="0" role="button" aria-label="Теория">
+<rect x="836" y="263" width="254" height="120" rx="12"/><text class="label" x="852" y="293">Теория</text><text class="sub" x="852" y="320">Генерация и редактор</text><text class="sub" x="852" y="342">Версии и изображения</text><text class="sub" x="852" y="364">Экспорт PDF</text></g>
+<g class="node service" data-id="assessment" tabindex="0" role="button" aria-label="Контроль и практика">
+<rect x="32" y="399" width="254" height="133" rx="12"/><text class="label" x="48" y="430">Контроль и практика</text><text class="sub" x="48" y="457">Вопросы, тест, H5P</text><text class="sub" x="48" y="479">Базовый и продвинутый</text><text class="sub" x="48" y="501">Ключи и ZIP</text></g>
+<g class="node service" data-id="research" tabindex="0" role="button" aria-label="Исследователь">
+<rect x="300" y="399" width="254" height="133" rx="12"/><text class="label" x="316" y="430">Исследователь</text><text class="sub" x="316" y="457">Актуальность курса</text><text class="sub" x="316" y="479">Достоверность лекции</text><text class="sub" x="316" y="501">Источники и отчёты</text></g>
+<g class="node service" data-id="models" tabindex="0" role="button" aria-label="ИИ-подключения">
+<rect x="568" y="399" width="254" height="133" rx="12"/><text class="label" x="584" y="430">ИИ-подключения</text><text class="sub" x="584" y="457">HTTPS и OAuth</text><text class="sub" x="584" y="479">Токены и лимиты</text><text class="sub" x="584" y="501">Проверка моделей</text></g>
+<g class="node service" data-id="runtime" tabindex="0" role="button" aria-label="Запуск и защита">
+<rect x="836" y="399" width="254" height="133" rx="12"/><text class="label" x="852" y="430">Запуск и защита</text><text class="sub" x="852" y="457">Фоновые задания</text><text class="sub" x="852" y="479">Локальный доступ</text><text class="sub" x="852" y="501">Проверка путей</text></g>
+<g class="node data" data-id="data" tabindex="0" role="button" aria-label="Локальные данные">
+<rect x="16" y="615" width="338" height="112" rx="12"/><text class="label" x="34" y="647">Данные проекта</text><text class="sub" x="34" y="674">docs/ · presentations/</text><text class="sub" x="34" y="697">.studio-work/ · SQLite</text></g>
+<g class="node data" data-id="skills" tabindex="0" role="button" aria-label="Инструкции">
+<rect x="391" y="615" width="338" height="112" rx="12"/><text class="label" x="409" y="647">Инструкции</text><text class="sub" x="409" y="674">interactive-presentations/</text><text class="sub" x="409" y="697">skills/ · docs/researcher/</text></g>
+<g class="node external" data-id="external" tabindex="0" role="button" aria-label="Внешние подключения">
+<rect x="766" y="615" width="338" height="112" rx="12"/><text class="label" x="784" y="647">Внешние подключения</text><text class="sub" x="784" y="674">Codex CLI · API моделей</text><text class="sub" x="784" y="697">Поиск и допущенные источники</text></g>
+<text x="560" y="748" text-anchor="middle" class="sub" fill="#52617d">Стрелки показывают общие направления обмена между слоями.</text>
+</svg>
+<div class="legend"><span><i class="dot" style="background:#b6c4ff"></i>Интерфейс</span><span><i class="dot" style="background:#9dc8ff"></i>API</span><span><i class="dot" style="background:#92d3c4"></i>Сервисы</span><span><i class="dot" style="background:#f1ce91"></i>Файлы</span><span><i class="dot" style="background:#d2b1f5"></i>Внешние системы</span></div>
+</section>
+<aside class="detail" aria-live="polite"><div class="eyebrow">Выбранный блок</div><h2 id="detail-title">Браузер преподавателя</h2>
+<p id="detail-desc"></p><h3>Основные компоненты</h3><ul id="detail-files"></ul><h3>Связи</h3><p id="detail-links"></p></aside>
+</div>
+<footer>Подробное описание находится в <a href="Функционал_и_архитектура.md">Функционал_и_архитектура.md</a>. Схема работает локально без подключения к сети.</footer>
+</main>
+<script>
+const info={
+ui:['Браузер преподавателя','Главная карта и отдельные рабочие страницы для теории, контроля, практики, исследований и моделей.',['templates/','static/js/','static/css/'],'Отправляет запросы в локальный API. Просмотр и редактор слайдов используют изолированный iframe.'],
+api:['Локальный HTTP API','Маршрутизирует запросы, проверяет локальный источник и передаёт работу сервисам.',['app.py','services/*_routes.py'],'Читает карту и обращается к модулям, файлам и SQLite.'],
+course:['Карта курса','Парсит Markdown, проверяет изменения и сохраняет архив предыдущего файла.',['services/course_parser.py','services/course_map.py','docs/Карта_курса.md'],'Определяет лекции и их идентификаторы для остальных модулей.'],
+slides:['Презентации','Запускает Codex для HTML-секций, собирает оболочку навыка и хранит готовые презентации.',['services/presentation_generator.py','services/presentation_storage.py','interactive-presentations/'],'Читает карту и навык. Результат открывается в просмотрщике.'],
+edit:['Редактор слайдов','Меняет объекты, слайды и изображения. Задания Codex проходят проверку перед применением.',['services/deck_edit.py','services/codex_edits.py','services/images.py'],'Работает с HTML презентации и локальными ресурсами.'],
+theory:['Теория','Создаёт и хранит редактируемые материалы лекции, версии, изображения и PDF.',['services/theory.py','services/theory_format.py','services/theory_pdf.py'],'Использует карту, ИИ-подключения и локальное хранилище теории.'],
+assessment:['Контроль и практика','Создаёт и проверяет вопросы, тесты, базовые и продвинутые задания. Предлагает дополнения по ID.',['services/assessment.py','services/assessment_practice.py','services/assessment_export.py'],'Читает карту и теорию, вызывает выбранную модель, формирует студенческие и преподавательские выгрузки.'],
+research:['Исследователь','Проверяет актуальность курса или достоверность лекции по допущенным источникам.',['services/researcher.py','services/research_sources.py','docs/researcher/'],'Читает карту и теорию, ищет источники, расходует бюджет модели и сохраняет отчёты.'],
+models:['ИИ-подключения','Проверяет подключения, выполняет HTTPS-запросы и обмен ключа GigaChat через OAuth.',['services/model_api.py','services/theory.py'],'Предоставляет авторизацию теории, контролю, практике и Исследователю.'],
+runtime:['Запуск и защита','Запускает локальный сервер, управляет фоновыми заданиями и ограничивает доступ к файлам.',['scripts/launch.py','scripts/stop.py','services/runtime.py'],'Связывает запуск приложения с проверкой версии сервера и состоянием задач.'],
+data:['Данные проекта','Карта и презентации лежат в проекте. Черновики, отчёты и настройки хранятся локально.',['docs/','presentations/','.studio-work/'],'SQLite используется для теории и оценочных материалов. Секреты хранятся через диспетчер учётных данных Windows или временно в памяти.'],
+skills:['Инструкции','Навыки и политики задают правила генерации, проверки и поиска.',['interactive-presentations/','skills/assessment/','docs/researcher/'],'Сервисы перечитывают инструкции при запуске соответствующего задания.'],
+external:['Внешние подключения','Codex CLI создаёт и редактирует презентации. API моделей обслуживает текстовые задания. Исследователь обращается к допущенным источникам.',['Codex CLI','OpenAI-совместимый API','GigaChat OAuth и Cloud.ru'],'Вызовы запускаются по действию преподавателя. Доступность зависит от сети, авторизации и лимитов.']
+};
+function select(id){
+ const [title,desc,files,links]=info[id];
+ document.querySelectorAll('.node').forEach(n=>{n.classList.toggle('active',n.dataset.id===id);n.setAttribute('aria-pressed',String(n.dataset.id===id));});
+ document.getElementById('detail-title').textContent=title;
+ document.getElementById('detail-desc').textContent=desc;
+ const list=document.getElementById('detail-files');list.replaceChildren();
+ files.forEach(f=>{const li=document.createElement('li'),code=document.createElement('code');code.textContent=f;li.append(code);list.append(li);});
+ document.getElementById('detail-links').textContent=links;
+}
+document.querySelectorAll('.node').forEach(n=>{
+ n.addEventListener('click',()=>select(n.dataset.id));
+ n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.dataset.id);}});
+});
+select('ui');
+</script>
+</body>
+</html>

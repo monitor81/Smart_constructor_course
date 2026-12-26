@@ -34,11 +34,12 @@ function renderRows() {
   const count=course.lectures.filter(l=>l.exists).length;
   const noun=count%10===1&&count%100!==11?'презентация':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'презентации':'презентаций';
   document.querySelector('#course-meta').innerHTML='<span>'+icon('layers')+' '+course.topics.length+' тем</span><i></i><span>'+icon('book')+' '+course.lectures.length+' лекций</span><i></i><span>'+icon('play')+' '+count+' '+noun+'</span>';
-  rows.innerHTML=course.topics.map(t=>'<tr class="topic-row"><th colspan="6"><span class="topic-number">'+esc(t.number.padStart(2,'0'))+'</span><span>'+esc(t.title)+'</span></th></tr>'+
+  hoursSummary();
+  rows.innerHTML=course.topics.map(t=>'<tr class="topic-row"><th colspan="7"><span class="topic-number">'+esc(t.number.padStart(2,'0'))+'</span><span>'+esc(t.title)+'</span></th></tr>'+
     t.lectures.map(id=>{
       const l=course.lectures.find(x=>x.id===id), open=opened.has(id);
-      return '<tr class="lecture-row"><td><button class="lecture-toggle" data-action="toggle" data-id="'+id+'" aria-expanded="'+open+'"><span class="chev '+(open?'expanded':'')+'">'+icon('chevron')+'</span><span class="lecture-number">'+esc(l.number)+'</span><span>'+esc(l.title)+'</span></button></td><td class="duration">'+icon('clock')+' '+(l.minutes??'—')+' мин</td><td>'+actionCell(l)+'</td><td>'+theoryCell(l)+'</td><td>'+assessmentCell(l,'control')+'</td><td>'+assessmentCell(l,'practice')+'</td></tr>'+
-        (open?'<tr class="detail-row"><td colspan="6"><div class="detail-content">'+detail(l)+'</div></td></tr>':'');
+      return '<tr class="lecture-row"><td><button class="lecture-toggle" data-action="toggle" data-id="'+id+'" aria-expanded="'+open+'"><span class="chev '+(open?'expanded':'')+'">'+icon('chevron')+'</span><span class="lecture-number">'+esc(l.number)+'</span><span>'+esc(l.title)+'</span></button>'+hoursCell(l,'semester')+'</td><td class="duration">'+icon('clock')+' '+(l.minutes??'—')+' мин</td><td>'+actionCell(l)+'</td><td>'+hoursCell(l,'lecture')+theoryCell(l)+'</td><td>'+assessmentCell(l,'control')+'</td><td>'+hoursCell(l,'practice')+assessmentCell(l,'practice')+'</td><td>'+hoursCell(l,'self')+'</td></tr>'+
+        (open?'<tr class="detail-row"><td colspan="7"><div class="detail-content">'+detail(l)+'</div></td></tr>':'');
     }).join('')).join('');
   if(menu) {
     const trigger=rows.querySelector('[data-action="menu"][data-id="'+menu+'"]');
@@ -65,11 +66,11 @@ function theoryCell(l) {
   if(job?.state==='running')return '<span class="running" role="status"><i class="spinner"></i> Создаётся…</span>';
   if(t.exists)return '<a class="btn compact" href="/theory?id='+l.id+'">'+icon('edit')+' Открыть</a>';
   return '<button class="btn compact" data-action="theory" data-id="'+l.id+'">'+icon('plus')+' Создать</button>'+
-    (job?.state==='error'?'<a class="theory-error-link" href="/theory?id='+l.id+'&job='+job.id+'">'+
-      (job.recover?'Восстановить текст':'Посмотреть ошибку')+'</a>':'');
+    (['error','incomplete'].includes(job?.state)?'<a class="theory-error-link" href="/theory?id='+l.id+'&job='+job.id+'">'+
+      (job.state==='incomplete'?'Неполный черновик':job.recover?'Восстановить текст':'Посмотреть ошибку')+'</a>':'');
 }
 async function load() {
-  try {course=await api('/api/course');renderRows();document.querySelector('#home-error').textContent='';}
+  try {const fresh=await api('/api/course');if(hoursDraft)return;course=fresh;renderRows();document.querySelector('#home-error').textContent='';}
   catch(e){document.querySelector('#home-error').textContent=e.message;}
 }
 function confirmAction(action,id) {
@@ -115,7 +116,7 @@ dialog.addEventListener('close',async()=>{
   }
 });
 setInterval(async()=>{
-  if(!course)return;
+  if(!course||hoursDraft)return;
   try{
     const jobs=await api('/api/status');
     let changed=false;

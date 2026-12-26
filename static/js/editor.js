@@ -5,7 +5,7 @@ let channel=crypto.randomUUID().replaceAll('-','');
 const frame=document.querySelector('#deck-frame');
 const $=s=>document.querySelector(s);
 let revision='',slides=[],current=Math.max(1,Number(params.get('slide'))||1);
-let operations=[],redo=[],selected=null,renderVersion=0,mode='add',dragged=null,saving=false,ready=false,phase=0,phaseCount=1,thumbs=[],lastSaveError='';
+let operations=[],redo=[],selected=null,renderVersion=0,mode='add',dragged=null,saving=false,ready=false,phase=0,phaseCount=1,thumbs=new Map(),lastSaveError='';
 const uuid=()=>crypto.randomUUID().replaceAll('-','');
 const post=(type,extra={})=>frame.contentWindow?.postMessage({channel,type,...extra},'*');
 const endpoint=action=>'/api/decks/'+id+'/'+action;
@@ -15,6 +15,45 @@ function state(){
   $('#undo').disabled=!operations.length;
   $('#save').disabled=saving;
 }
+async function thumbnailAsset(ref,base){
+  try{
+    const url=new URL(ref,base);
+    if(url.origin!==location.origin||!url.href.startsWith(base))return '';
+    const response=await fetch(url,{cache:'no-store',redirect:'error'});
+    if(!response.ok)return '';
+    const blob=await response.blob();
+    if(!blob.type.startsWith('image/'))return '';
+    const image=new Image();
+    image.src=URL.createObjectURL(blob);
+    try{
+      await image.decode();
+      const scale=Math.min(1,480/image.width,270/image.height);
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      return canvas.toDataURL();
+    }finally{URL.revokeObjectURL(image.src);}
+  }catch{return '';}
+}
+async function updateThumbnails(message){
+  const base=location.origin+'/media/'+id+'/';
+  const draft=location.origin+'/edit-media/'+window.codexDraft?.id+'/';
+  if(message.base!==base&&message.base!==draft)return;
+  const assets=await Promise.all(message.refs.map(ref=>thumbnailAsset(ref,message.base)));
+  if(message.channel!==channel)return;
+  const previews=new Map();
+  for(const item of message.thumbs){
+    const body=item.body.replace(/(src|href)="studio-asset:(\d+)"/g,(_,attr,i)=>attr+'="'+(assets[i]||'')+'"');
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720">'+
+      '<foreignObject width="1280" height="720"><div xmlns="http://www.w3.org/1999/xhtml" id="deck">'+
+      message.style+body+'</div></foreignObject></svg>';
+    previews.set(item.id,{title:item.title,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  }
+  thumbs=previews;
+  navigation();
+}
+let renderedSlides,renderedThumbs;
 function navigation(){
   current=Math.max(1,Math.min(current,slides.length||1));
   $('#slide-select').innerHTML=slides.map((s,i)=>'<option value="'+(i+1)+'">'+(i+1)+' / '+slides.length+'</option>').join('');
@@ -25,7 +64,17 @@ function navigation(){
   if(editing)$('#back-link').href='/view?id='+id+'&slide='+current;
   if(editing){
     $('#delete-slide').disabled=slides.length<=1;
-    $('#thumbs').innerHTML=slides.map((s,i)=>'<button class="thumb '+(i+1===current?'active':'')+'" draggable="true" data-index="'+i+'" title="'+esc(s.title)+'"><span class="thumb-num">'+(i+1)+'</span><span class="thumb-card">'+(thumbs[i]?.startsWith('data:image/svg+xml;')?'<img alt="" src="'+esc(thumbs[i])+'">':esc(s.title))+'</span></button>').join('');
+    if(renderedSlides!==slides||renderedThumbs!==thumbs){
+      renderedSlides=slides;renderedThumbs=thumbs;
+      $('#thumbs').innerHTML=slides.map((s,i)=>{
+        const preview=thumbs.get(s.id),title=esc(preview?.title||s.title);
+        return '<button class="thumb" draggable="true" data-index="'+i+'" data-slide-id="'+esc(s.id)+'" title="'+title+'">'+
+          '<span class="thumb-num">'+(i+1)+'</span><span class="thumb-card">'+
+          (preview?'<img draggable="false" alt="" src="'+esc(preview.src)+'">':title)+'</span></button>';
+      }).join('');
+    }
+    $('#thumbs .active')?.classList.remove('active');
+    $('#thumbs').children[current-1]?.classList.add('active');
     $('#thumbs .active')?.scrollIntoView({block:'nearest'});
   }
 }
@@ -56,7 +105,7 @@ async function render(keep=current){
   try{
     const data=await api(endpoint('render'),{revision,operations,channel:nextChannel});
     if(version!==renderVersion)return;
-    slides=data.slides;current=Math.min(keep,slides.length)||1;properties(null);navigation();
+    slides=data.slides;thumbs=new Map();current=Math.min(keep,slides.length)||1;properties(null);navigation();
     channel=nextChannel;ready=false;frame.srcdoc=data.html;return true;
   }catch(e){toast(e.message);return false;}
 }
@@ -102,7 +151,7 @@ function chooseFile(action){mode=action;const f=$('#file-input');f.multiple=acti
 window.addEventListener('message',async e=>{
   const m=e.data;if(e.source!==frame.contentWindow||!m||m.channel!==channel)return;
   if(m.type==='ready'){ready=true;post('go',{slide:current});}
-  if(m.type==='thumbnails'&&editing&&Array.isArray(m.thumbs)){thumbs=m.thumbs;navigation();}
+  if(m.type==='thumbnails'&&editing&&Array.isArray(m.thumbs)){await updateThumbnails(m);}
   if(m.type==='position'&&ready){current=m.current;phase=m.step||0;phaseCount=m.count||1;navigation();}
   if(m.type==='selected')properties(m.object);
   if(m.type==='operation'&&editing){

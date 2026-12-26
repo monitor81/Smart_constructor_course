@@ -9,8 +9,14 @@ from services import model_api
 from services.course_parser import read_course
 from services.theory import DEFAULT_PROMPT, FIELDS, Theory, lecture_context
 from services.theory_format import from_markdown, clean_html
+from services.theory_review import SCENARIO, concepts, clean_script, problems
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def sample_body(context):
+    return '\n\n'.join(name + ' — объяснение на учебном примере.'
+                       for name in concepts(context['Обязательные понятия']))
 
 
 class MemoryCredentials:
@@ -43,7 +49,8 @@ class TheoryTests(unittest.TestCase):
         self.calls.append((method, endpoint, payload))
         if method == 'GET':
             return 200, {'data': [{'id': 'model-a'}]}
-        return 200, {'choices': [{'message': {'content': '# Заголовок\n\nТекст.'},
+        context = json.loads(payload['messages'][1]['content'].split('\n', 1)[1])
+        return 200, {'choices': [{'message': {'content': '# Заголовок\n\n' + sample_body(context)},
                                    'finish_reason': 'stop'}],
                      'usage': {'prompt_tokens': 123, 'completion_tokens': 45}}
 
@@ -174,10 +181,12 @@ class TheoryTests(unittest.TestCase):
                          'usage': {'prompt_tokens': 10, 'completion_tokens': 5}}
         job = self.theory.start(self.l21, key, 'Промпт', truncated)
         self.wait()
-        self.assertEqual(self.theory.draft(job)['state'], 'error')
+        self.assertEqual(self.theory.draft(job)['state'], 'incomplete')
+        self.assertIn('Контекстное окно', self.theory.draft(job)['message'])
         self.assertEqual(self.theory.document('2_1'), saved)
         self.assertEqual(self.theory.models()[0]['usage']['input'], 133)
-        self.assertEqual(self.theory.recover(job, '# Восстановленный текст\n\nПродолжение')['state'], 'ready')
+        restored = '# Восстановленный текст\n\n' + sample_body(lecture_context(self.l21))
+        self.assertEqual(self.theory.recover(job, restored)['state'], 'ready')
         self.assertIn('Часть', self.theory.draft(job)['raw'])
         self.assertIn('Восстановленный текст', self.theory.draft(job)['html'])
         self.assertEqual(len(self.calls), 2)
@@ -186,6 +195,47 @@ class TheoryTests(unittest.TestCase):
         self.theory.start(self.l21, key, 'Промпт', no_usage)
         self.wait()
         self.assertEqual(self.theory.models()[0]['usage']['unknown'], 1)
+
+    def test_script_is_not_part_of_the_chapter(self):
+        source = next(s for s in self.l21['sections'] if s['title'] == SCENARIO)
+        original = source['markdown']
+        self.assertIn('00:00–01:30', original)
+        self.assertNotIn('00:00–01:30', lecture_context(self.l21)[SCENARIO])
+        self.assertEqual(source['markdown'], original)
+        text = '## 00:00–01:30. Кадр 3. Цель\nПоказать слайд 4. Смена с 09:00–12:00 длится 3 часа.'
+        self.assertEqual(clean_script(text, original), '## Цель\nСмена с 09:00–12:00 длится 3 часа.')
+        self.assertTrue(problems('# Цель\n\nНачало:', [], 'stop'))
+
+    def test_missing_coverage_never_auto_applies_or_retries(self):
+        key = self.model()
+        calls = []
+        def partial(*args):
+            calls.append(1)
+            return 200, {'choices':[{'finish_reason':'stop','message':{'content':'# Тема\n\nТолько промпт.'}}]}
+        job = self.theory.start(self.l21, key, DEFAULT_PROMPT, partial)
+        self.wait()
+        draft = self.theory.draft(job)
+        self.assertEqual(draft['state'], 'incomplete')
+        self.assertIn('Контекстное окно', draft['message'])
+        self.assertIn('Только промпт', draft['raw'])
+        self.assertIsNone(self.theory.document('2_1'))
+        self.assertEqual(calls, [1])
+
+    def test_interrupted_cloud_stream_retains_partial_text(self):
+        key = self.theory.save_model({'base':'https://foundation-models.api.cloud.ru/v1',
+                                      'model':'model-a','key':'secret-test-key'}, transport=self.transport)
+        def stream(*args, on_text):
+            on_text('Часть ')
+            on_text('главы.')
+            raise model_api.ProviderError('Поток прерван')
+        with patch.object(model_api, 'cloud_stream_request', side_effect=stream) as request:
+            job = self.theory.start(self.l21, key, DEFAULT_PROMPT)
+            self.wait()
+            request.assert_called_once()
+        draft = self.theory.draft(job)
+        self.assertEqual(draft['state'], 'incomplete')
+        self.assertEqual(draft['raw'], 'Часть главы.')
+        self.assertIsNone(self.theory.document('2_1'))
 
     def test_markdown_and_html_safety(self):
         folder = self.theory.folder('2_1')

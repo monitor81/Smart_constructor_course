@@ -11,27 +11,20 @@ from urllib.parse import urlsplit
 
 from services import model_api
 from services.theory_format import clean_html, from_markdown
+from services.theory_review import DEFAULT_PROMPT, SCENARIO, clean_script, concepts, problems
 
-DEFAULT_PROMPT = """Подготовь на русском языке связный теоретический материал по выбранной
-лекции для первокурсников всех направлений. Опирайся на содержание
-карты, обязательные понятия и указанную глубину их раскрытия.
-Объясняй механизмы через конкретные примеры и демонстрации.
-Используй ясные заголовки, короткие абзацы, таблицы и списки там,
-где они помогают понять материал. Учитывай порядок изложения
-и объём лекции. Приводи источники из переданных материалов и отмечай,
-какие утверждения требуют проверки. Не придумывай ссылки, результаты
-исследований и статистику. Учебные примеры обозначай явно.
-Заверши короткими выводами и списком использованных источников.
-Верни цельный текст в Markdown."""
 
+DEFAULT_TRANSPORT = model_api.request
 FIELDS = ('Цель лекции', 'Ожидаемые результаты', 'Обязательные понятия',
           'Дополнительные понятия', 'Глубина раскрытия понятий',
-          'Содержание и объяснения', 'Кейсы и сценарий раскрытия',
+          'Содержание и объяснения', SCENARIO, 'Границы кейса', 'Риски дублирования',
           'Демонстрации и интерактивные точки', 'Источники')
 
 
 def lecture_context(lecture):
     fields = {s['title']: s['markdown'] for s in lecture['sections']}
+    if SCENARIO in fields:
+        fields[SCENARIO] = clean_script(fields[SCENARIO])
     return {'Номер': lecture['number'], 'Название': lecture['title'],
             'Продолжительность, мин': lecture['minutes'],
             **{name: fields[name] for name in FIELDS if name in fields}}
@@ -209,7 +202,7 @@ class Theory:
             for row in db.execute('SELECT lecture,id,state,message,length(raw) AS raw_size FROM drafts ORDER BY created DESC'):
                 if row['lecture'] not in latest:
                     latest[row['lecture']] = {'id': row['id'], 'state': row['state'], 'message': row['message'],
-                                               'recover': bool(row['raw_size']) and row['state'] == 'error'}
+                                               'recover': bool(row['raw_size']) and row['state'] in ('error', 'incomplete')}
         return {key: {'exists': key in documents, 'job': latest.get(key)}
                 for key in documents | set(latest)}
 
@@ -263,14 +256,17 @@ class Theory:
                 raise ValueError('Проверьте подключение к модели в настройках')
             doc = self.document(lid)
             key = ident()
-            meta = {'prompt': prompt.replace(secret, '[ключ удалён]'), 'connection': connection,
+            context = lecture_context(lecture)
+            scenario = next((s['markdown'] for s in lecture['sections'] if s['title'] == SCENARIO), '')
+            meta = {'required': concepts(context.get('Обязательные понятия', '')), 'scenario': scenario,
+                    'prompt': prompt.replace(secret, '[ключ удалён]'), 'connection': connection,
                     'model': model['model'], 'label': model['label'], 'created': now()}
             with self.db() as db:
                 db.execute('INSERT INTO drafts VALUES(?,?,?,?,?,NULL,NULL,?,?)',
                            (key, lid, doc['revision'] if doc else 0, 'running', 'Создаётся материал',
                             json.dumps(meta, ensure_ascii=False), now()))
             self.running.add(lid)
-            threading.Thread(target=self._generate, args=(key, lecture_context(lecture), model, secret, transport or model_api.request),
+            threading.Thread(target=self._generate, args=(key, context, model, secret, transport or model_api.request),
                              daemon=True).start()
             return key
 
@@ -281,6 +277,11 @@ class Theory:
             payload = {'model': model['model'], 'stream': False, 'messages': [
                 {'role': 'system', 'content': draft['metadata']['prompt']},
                 {'role': 'user', 'content': 'Методические данные выбранной лекции:\n' + json.dumps(context, ensure_ascii=False)}]}
+            parts = []
+            if transport is DEFAULT_TRANSPORT and model['base'] == 'https://foundation-models.api.cloud.ru/v1':
+                def transport(base, token, method, endpoint, body):
+                    return model_api.cloud_stream_request(base, token, method, endpoint, body,
+                                                          lambda *_: None, on_text=parts.append)
             try:
                 status, result = model_api.authorized_request(model, secret, 'POST', '/chat/completions', payload, transport)
             except model_api.LocalRateLimitError:
@@ -288,6 +289,11 @@ class Theory:
                 raise
             except ValueError:
                 self.record_usage(key, model['id'], model['model'], None, model['base'])
+                partial = ''.join(parts).replace(secret, '[ключ удалён]')
+                if partial.strip():
+                    self.update_draft(key, raw=partial)
+                    self.recover(key, finish='interrupted')
+                    return
                 raise
             self.record_usage(key, model['id'], model['model'], result.get('usage') if isinstance(result, dict) else None,
                               model['base'])
@@ -301,11 +307,7 @@ class Theory:
                 raise ValueError('Провайдер вернул пустой или неподдерживаемый ответ')
             raw = raw.replace(secret, '[ключ удалён]')
             self.update_draft(key, raw=raw)
-            if choice.get('finish_reason') == 'length' or len(raw) > 1_000_000:
-                raise ValueError('Ответ обрезан. Полученный текст сохранён для локального восстановления.')
-            if choice.get('finish_reason') in ('content_filter', 'tool_calls', 'function_call'):
-                raise ValueError('Ответ не завершён. Полученный текст сохранён для локального восстановления.')
-            self.recover(key)
+            self.recover(key, finish=choice.get('finish_reason'))
             with self.db() as db:
                 db.execute('UPDATE models SET generated=? WHERE id=? AND model=? AND base=?',
                            (now(), model['id'], model['model'], model['base']))
@@ -317,12 +319,27 @@ class Theory:
             with self.lock:
                 self.running.discard(lid)
 
-    def recover(self, key, edited_raw=None):
+    def recover(self, key, edited_raw=None, finish=None):
         draft = self.draft(key)
-        if not draft['raw'] or draft['state'] not in ('running', 'error'):
+        if not draft['raw'] or draft['state'] not in ('running', 'error', 'incomplete'):
             raise ValueError('Нет текста для восстановления')
         raw = draft['raw'] if edited_raw is None else edited_raw
-        html = from_markdown(raw, draft['lecture'], self.folder(draft['lecture']))
+        meta = draft['metadata']
+        if draft['state'] == 'incomplete' and (not edited_raw or edited_raw.strip() == draft['raw'].strip()):
+            raise ValueError(draft['message'])
+        if not isinstance(raw, str):
+            raise ValueError('Ожидается текст черновика')
+        text = clean_script(raw, meta.get('scenario', ''))
+        issues = problems(text, meta.get('required', []), finish)
+        if len(text) > 1_000_000:
+            issues.append('Сократите текст до 1 000 000 символов')
+        if issues:
+            message = 'Неполный черновик. ' + '. '.join(issues)
+            if edited_raw is not None:
+                raise ValueError(message)
+            self.update_draft(key, state='incomplete', message=message)
+            return self.draft(key)
+        html = from_markdown(text, draft['lecture'], self.folder(draft['lecture']))
         with self.lock:
             if not self.document(draft['lecture']) and draft['base_revision'] == 0:
                 self.save_document(draft['lecture'], html, 0, draft['metadata'])

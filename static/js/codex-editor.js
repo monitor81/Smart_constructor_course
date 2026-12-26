@@ -127,7 +127,7 @@
         data.sourceChanged?'Исходная версия изменилась. Новые ручные правки будут сохранены при безопасном применении.':'Просмотрите результат перед применением';
       $('#editor-tools').hidden=true;$('#properties').hidden=true;
       $('#save').hidden=true;$('#undo').hidden=true;$('#save-state').textContent='Предпросмотр';
-      slides=data.slides;thumbs=[];current=Math.min(job.focus||1,slides.length);
+      slides=data.slides;thumbs=new Map();current=Math.min(job.focus||1,slides.length);
       properties(null);navigation();channel=nextChannel;ready=false;frame.srcdoc=data.html;
     }catch(e){toast(e.message);}
   }
@@ -136,7 +136,7 @@
     if(job)dismissed.add(job.id);
     try{
       const data=await api('/api/decks/'+id);
-      revision=data.revision;slides=data.slides;thumbs=[];
+      revision=data.revision;slides=data.slides;thumbs=new Map();
       current=Math.min(current,slides.length)||1;
       const loaded=new Promise(resolve=>{
         const timer=setTimeout(resolve,10000);

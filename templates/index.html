@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/static/css/theory.css">
   <link rel="stylesheet" href="/static/css/course-editor.css">
+  <link rel="stylesheet" href="/static/css/course-hours.css">
+  <script defer src="/static/js/course-hours.js"></script>
   <script defer src="/static/js/shared.js"></script>
   <script defer src="/static/js/theory-generate.js"></script>
   <script defer src="/static/js/home.js"></script>
@@ -37,11 +39,18 @@
     <section id="course-editor" aria-label="Редактор карты курса" hidden></section>
     <div class="course-meta" id="course-meta"></div>
     <section class="course-sheet" aria-label="Лекции курса">
-      <div class="sheet-heading"><div><h2>Лекции курса</h2><p>Откройте содержание лекции или создайте презентацию</p></div><span class="sheet-icon" data-icon="layers"></span></div>
+      <div class="sheet-heading"><div><h2>Лекции курса</h2><p>Объём работы в академических часах</p></div>
+        <div class="hours-actions"><button class="btn" id="hours-edit">Редактировать часы</button>
+        <button class="btn primary" id="hours-save" hidden>Сохранить часы</button>
+        <button class="btn" id="hours-cancel" hidden>Отмена</button>
+        <button class="btn" id="hours-download">Скачать DOCX</button></div></div>
+      <p id="hours-status" role="status"></p>
       <div class="course-table-scroll"><table class="course-table">
-        <thead><tr><th>Лекция</th><th>Продолжительность</th><th>Презентация</th><th>Теоретический материал</th><th>Контроль</th><th>Практика</th></tr></thead>
+        <thead><tr><th>Раздел/Тема</th><th>Видео</th><th>Презентация</th><th>Лекции</th><th>Контроль</th><th>Практика</th><th>Самостоятельная работа</th></tr></thead>
         <tbody id="lecture-rows"></tbody>
+        <tfoot><tr id="hours-totals"></tr></tfoot>
       </table></div>
+      <dialog id="hours-dialog"><p>В таблице есть несохранённые изменения.</p><div class="dialog-actions"><button class="btn" id="hours-back">Вернуться</button><button class="btn primary" id="hours-both">Сохранить и скачать</button></div></dialog>
     </section>
     <div id="home-error" role="alert"></div>
   </main>
